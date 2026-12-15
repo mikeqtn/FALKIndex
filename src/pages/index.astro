@@ -12,7 +12,8 @@ const { classification, methodology, orgs, records, sources } = await getCatalog
 // watches that have photographs of their own; slips of real records follow. Everything else has its own page.
 const origin = siteOrigin(Astro.url);
 const clsName = (r: (typeof records)[number]) => classification(r.profile.classification[0], r.profile.methodology).name;
-const papers = records.filter(r => WATCH_PHOTOS[r.id]?.front).map(r => {
+// Only settled profiles go on the card: not provisional, and not D (which carries no archetype on the site).
+const papers = records.filter(r => WATCH_PHOTOS[r.id]?.front && !r.profile.is_seed && r.profile.confidence !== 'D').map(r => {
   const ph = WATCH_PHOTOS[r.id].front!;
   const src = (w: 600 | 1200) => `/images/watches/${r.id}/front-${w}.jpg`;
   return { r, ph, src: src(1200), srcset: `${src(600)} 600w, ${src(1200)} ${ph.w}w` };
@@ -61,7 +62,7 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
               </div>
               <figure class="plate">
                 <Picture src={p.src} srcset={p.srcset} sizes="(min-width: 1024px) 15vw, 40vw" width={p.ph.w} height={p.ph.h} alt={p.ph.alt} loading={i === 0 ? 'eager' : 'lazy'} />
-                <figcaption>Photo: {p.ph.credit}, <a href={p.ph.licenceUrl}>{p.ph.licence}</a></figcaption>
+                <figcaption>Photo: {p.ph.credit}, <a href={p.ph.licenceUrl}>{p.ph.licence}</a>{p.ph.cropped && ', cropped'}</figcaption>
               </figure>
             </div>
             <ProfileStrip caption={`${p.r.model} profile`} columns={[{ scores: p.r.profile.scores }]} />
@@ -125,6 +126,8 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
 </Base>
 
 <style>
+  /* The full-width photograph is sized with 100vw, which counts a classic scrollbar; clip the few pixels it overhangs. */
+  :global(body:has(.output)) { overflow-x: clip; }
   /* Paper is printed in the light theme's inks whatever the theme. The numeral and hatching tokens are set again here
      because tokens built from other tokens are fixed where they are declared (on :root, in the page's theme). */
   .sheet, .slip, .back {
@@ -137,7 +140,7 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
   }
 
   /* The first screen: the question and the search on the left, one watch's papers on the right, as the object itself. */
-  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 36rem); gap: var(--s-8); align-items: center; min-height: calc(100svh - var(--nav-h)); padding-block: var(--s-6); }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 36rem); gap: var(--s-8); align-items: start; min-height: calc(100svh - var(--nav-h)); padding-block: var(--s-8) var(--s-6); } /* top, not centred: the papers are taller than a short window */
   .intro { display: grid; justify-items: start; gap: var(--s-5); }
   .display { font-size: clamp(48px, 6.2vw, 100px); line-height: 0.94; font-stretch: 70%; font-weight: 640; letter-spacing: -0.035em; max-width: 8em; }
   .lead { font-size: var(--t-lead); line-height: 1.4; max-width: 34ch; }
@@ -153,7 +156,7 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
   .pick button { min-height: 44px; padding: 0 var(--s-4); border: 0; border-radius: var(--r-control); background: var(--c-surface-2); color: var(--c-ink); font: 560 16px/1 var(--f-sans); cursor: pointer; transition: background var(--d-quick) var(--ease), color var(--d-quick) var(--ease); }
   .pick button:hover { background: var(--c-edge); }
   .pick button:active { translate: 0 1px; }
-  .pick button[aria-pressed="true"] { background: #F7F4EC; color: #14233F; }
+  .pick button[aria-pressed="true"] { background: var(--c-ink); color: var(--c-ink-inverse); }
   .sheet { display: grid; gap: var(--s-4); padding: var(--s-6); rotate: -1deg; }
   .sheet a { color: var(--c-action); }
   .sheet-head { display: grid; grid-template-columns: minmax(0, 1fr) 42%; gap: var(--s-4); align-items: start; }
@@ -174,7 +177,7 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
   }
 
   /* What FALK puts out: real records as paper slips standing along a movement photograph. */
-  .output { position: relative; display: grid; grid-template-rows: auto 1fr; min-height: 96svh; margin: var(--s-9) calc(50% - 50vw) 0; overflow: hidden; color: #F7F8FA; }
+  .output { position: relative; display: grid; grid-template-rows: auto 1fr; min-height: 96svh; margin: var(--s-9) calc(50% - 50vw) 0; overflow: hidden; color: #F7F8FA; background: #0B121E; } /* dark under the photo, so the text reads before it loads */
   /* <picture> takes no box (global.css), so the photograph's <img> is placed behind the section itself. */
   .output :global(.out-photo) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.38); } /* dark enough for 4.5:1 under the text */
   .out-text { position: relative; display: grid; gap: var(--s-4); max-width: 34rem; margin: var(--s-9) 0 0 18%; }
