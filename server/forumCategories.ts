@@ -52,6 +52,9 @@ export async function applyForumCategories(db: PoolClient, authorId: string) {
   // Move before creating starters, so a starter thread that moved is found in its new category rather than made again.
   // The audit event lists every moved thread under the category it left, so the merge can be traced or undone exactly.
   const threads: Record<string, string[]> = {};
+  // Lock the retired categories first: a thread being started in one meanwhile waits, then fails cleanly, instead of
+  // landing between the move and the delete and aborting the merge.
+  await db.query('SELECT id FROM falk_forum_category WHERE id = ANY($1) FOR UPDATE', [[...RETIRED_CATEGORIES.keys()]]);
   for (const [from, to] of RETIRED_CATEGORIES) {
     const moved = (await db.query('UPDATE falk_forum_thread SET category_id=$2 WHERE category_id=$1 RETURNING id', [from, to])).rows.map(r => r.id as string);
     const retired = (await db.query('DELETE FROM falk_forum_category WHERE id=$1', [from])).rowCount ?? 0;

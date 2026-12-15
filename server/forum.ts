@@ -7,6 +7,7 @@ import { isClerkImage, type Role } from '../src/accounts/contracts.ts';
 import { pool, querySeries, transaction } from './db.ts';
 import { audit, authenticatedAccount, enforceAccount, HttpError, realm } from './accounts.ts';
 import { emailSupportInbox } from './support.ts';
+import { movedCategory } from './forumCategories.ts';
 import { hasLink } from '../src/lib/post-text.ts';
 import { createCatalogueCache } from '../src/lib/catalogue-cache.ts';
 import { loadImage, limitConcurrentImageUploads, MAX_UPLOAD_BYTES, rebuildImage, releaseImageUploadSlot, removeImage, storeImage } from './forumImages.ts';
@@ -229,11 +230,13 @@ async function screenPost(db: PoolClient, me: { id: string, role: Role }, body: 
 
 export async function createThread(actorId: string, input: z.infer<typeof threadInput>, db: PoolClient) {
   const me = await actor(db,actorId);
-  if (!(await db.query('SELECT 1 FROM falk_forum_category WHERE id=$1', [input.category])).rowCount) throw new HttpError(400,'Choose a category.');
+  // A form loaded before categories were merged can still send a retired one; post to the category that replaced it.
+  const category = movedCategory(input.category) ?? input.category;
+  if (!(await db.query('SELECT 1 FROM falk_forum_category WHERE id=$1', [category])).rowCount) throw new HttpError(400,'Choose a category.');
   if (input.record && !(await db.query('SELECT 1 FROM falk_watch WHERE id=$1', [input.record])).rowCount) throw new HttpError(400,'Choose a record from the catalogue.');
   await screenPost(db,me,input.body,{ title:input.title });
   const thread = (await db.query('INSERT INTO falk_forum_thread(category_id,author_id,title,watch_id) VALUES($1,$2,$3,$4) RETURNING id',
-    [input.category,me.id,input.title,input.record || null])).rows[0];
+    [category,me.id,input.title,input.record || null])).rows[0];
   const post = (await db.query('INSERT INTO falk_forum_post(thread_id,author_id,body) VALUES($1,$2,$3) RETURNING id', [thread.id,me.id,input.body])).rows[0];
   await attachImages(db,me.id,post.id,input.images);
   return { thread:thread.id as string, post:post.id as string };

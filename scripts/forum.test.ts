@@ -98,6 +98,13 @@ test('merging categories moves every thread, retires the old categories once, an
   assert.equal(await merges(), mergesBefore + 1);
 }));
 
+test('a thread started in a retired category goes to the category that replaced it', () => members(async (db, m) => {
+  // A form loaded before the merge can still offer a retired category.
+  await db.query("INSERT INTO falk_forum_category(id,name,description,position) VALUES('watchmaking','Watchmaking','For tests',97) ON CONFLICT(id) DO NOTHING");
+  const { thread } = await createThread(m.alice, { category:'brands', title:'Posted from an old form', body:'Still lands somewhere.' }, db);
+  assert.equal((await db.query('SELECT category_id FROM falk_forum_thread WHERE id=$1', [thread])).rows[0].category_id, 'watchmaking');
+}));
+
 test('a retired category points to the category its threads moved to', () => {
   const current = new Set(FORUM_CATEGORIES.map(c => c.id));
   assert.deepEqual(Object.fromEntries(['community', 'brands', 'research'].map(id => [id, movedCategory(id)])), { community:'general', brands:'watchmaking', research:'watchmaking' });
