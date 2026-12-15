@@ -219,8 +219,10 @@ const links = [
             const model = document.createElement('span'); model.className = 'ns-model'; model.textContent = d.m;
             li.append(brand, model);
             if (d.v) { const v = document.createElement('span'); v.className = 'ns-variant'; v.textContent = d.v; li.append(v); }
-            // pointerdown, not click, so the choice lands before the input loses focus and closes the list.
-            li.addEventListener('pointerdown', e => { e.preventDefault(); choose(i); });
+            // A mouse chooses on pointerdown, before the input loses focus and closes the list. A finger chooses on
+            // pointerup: a touch that becomes a scroll of the list is cancelled (pointercancel) and opens nothing.
+            li.addEventListener('pointerdown', e => { e.preventDefault(); if (e.pointerType !== 'touch') choose(i); });
+            li.addEventListener('pointerup', e => { if (e.pointerType === 'touch') choose(i); });
             return li;
           }) : [Object.assign(document.createElement('li'), { className: 'ns-empty', textContent: 'No records match. Press Enter to search anyway.' })]));
           list.hidden = false;
