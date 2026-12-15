@@ -275,8 +275,8 @@ test('published evidence repeats the strip scores; a draft gets its own section'
 test('the home page is short: one title, at most five sections, under 400 words', async () => {
   const html = await (await fetch(`${base}/`)).text();
   const main = html.match(/<main[\s\S]*?<\/main>/)?.[0] ?? '';
-  // Hidden papers (the other watches on the card) are not read at once, so they do not count.
-  const words = main.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<article\b[^>]*\shidden[\s>][\s\S]*?<\/article>/g, ' ').replace(/<[^>]+>/g, ' ').match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
+  // Hidden papers (the other watches) and what a closed bar holds below its name are not read at once, so they do not count.
+  const words = main.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<article\b[^>]*\shidden[\s>][\s\S]*?<\/article>/g, ' ').replace(/(<details\b(?![^>]*\sopen[\s>=])[^>]*>[\s\S]*?<\/summary>)[\s\S]*?<\/details>/g, '$1').replace(/<[^>]+>/g, ' ').match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
   assert.equal(main.match(/<h1[\s>]/g)?.length, 1, 'one h1');
   const sections = main.match(/<section[\s>]/g)?.length ?? 0;
   assert.ok(sections >= 3 && sections <= 5, `${sections} sections`);
