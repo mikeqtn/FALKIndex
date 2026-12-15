@@ -13,15 +13,20 @@ and stop.
 
 ## 1. Start from current main on a new branch
 
-Local `main` can be far behind GitHub. Before any work:
+First run `git status --porcelain`. If it prints anything, stop here, before
+fetching or switching, and ask what to do with those changes: switching would
+carry them onto the new branch and into this task's commits.
+
+Local `main` can be far behind GitHub, so branch from GitHub's:
 
 ```
 git fetch origin
 git switch -c <short-kebab-branch-name> origin/main
+git branch --unset-upstream
 ```
 
-If the working tree has uncommitted changes, stop and ask what to do with them.
 Name the branch after the change (e.g. `dm-mute`, `records-filter-back`).
+Unsetting the upstream stops a plain `git push` from targeting `main`.
 
 ## 2. Pick the operation and hand over to ECC
 
@@ -56,7 +61,8 @@ include, verbatim in substance:
   reaches HTML, SQL, shell or file paths. Do not weaken rate limits, auth
   checks or per-user isolation."
 
-**Security review.** Add the `security-reviewer` agent to the review phase,
+**Security review.** Add the `ecc:security-reviewer` agent (that exact
+subagent type) to the review phase,
 whatever the size tier, when the diff touches any of: `server/` (API routes,
 middlewares, forum host redirects), sign-in / Clerk / session code, rate
 limits or caps, uploads and image handling, `db/` migrations, or anything
@@ -66,19 +72,32 @@ rendering member-written content.
 (`db/NNN-short-name.sql`). Check how `scripts/setup-db.ts` picks up
 migrations and update it the way earlier migrations did.
 
-**Checks (the implement and review phases must pass all that apply):**
+**Checks (the implement and review phases must pass all that apply).** Run
+them in this order, which is the order `.github/workflows/validate.yml` uses:
 
 ```
 npm run typecheck
-npm test                  # scripts/*.test.ts
 npm run validate
-npm run check:excerpts    # when record evidence or quotes change
-npm run test:phone        # when layout or styles change in ways phones see
+npm run check:excerpts -- --since origin/main   # when data/watches or data/sources.yaml change
+npm run db:setup          # applies migrations
+npm run db:import         # loads the catalogue
+npm run build             # npm test and test:phone need dist/server/entry.mjs
+npm test                  # scripts/*.test.ts
+CLERK_PUBLISHABLE_KEY=pk_live_Y2xlcmsuZXhhbXBsZS5jb20k CLERK_SECRET_KEY=sk_live_ci_placeholder npm run test:phone
+                          # when layout or styles change in ways phones see
 ```
 
-These mirror `.github/workflows/validate.yml`; if that file lists more, run
-those too. Report failures with their output; do not call the task done while
-any fail.
+`check:excerpts` with no arguments always exits with an error; it needs the
+`--since` ref. `test:phone` needs the production-format placeholder Clerk keys
+above (the same ones CI uses): a development key makes every page return 400
+from Clerk's handshake. It also needs `npx playwright install webkit` once.
+
+`db:setup` and `db:import` write to the database in `DATABASE_URL`. Before
+running them, confirm it points at a local or development database; if it
+might be production or you cannot tell, stop and ask.
+
+If `validate.yml` has changed since this skill was written, follow the file.
+Report failures with their output; do not call the task done while any fail.
 
 ## 4. Commits
 

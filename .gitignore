@@ -5,6 +5,8 @@ dist/
 .env
 .claude/*
 !.claude/skills/
+.claude/skills/*
+!.claude/skills/falk-orch/
 .agents/
 attached_assets/
 .taste-skill/
