@@ -2,8 +2,9 @@
 import Base from '../layouts/Base.astro';
 import ProfileStrip from '../components/ProfileStrip.astro';
 import Picture from '../components/Picture.astro';
+import PatternStrip from '../components/PatternStrip.astro';
 import { DIMENSIONS, getCatalogue, recordUrl, siteOrigin } from '../lib/data.ts';
-import { ARCHETYPES, browseUrl, plural, recordsOf, taggedWith } from '../lib/archetypes.ts';
+import { ARCHETYPES, browseUrl, pattern, plural, recordsOf, taggedWith } from '../lib/archetypes.ts';
 import { WATCH_PHOTOS } from '../lib/watch-photos.ts';
 const { classification, methodology, orgs, records, sources } = await getCatalogue(Astro.locals);
 
@@ -19,7 +20,8 @@ const papers = records.filter(r => WATCH_PHOTOS[r.id]?.front && !r.profile.is_se
   return { r, ph, src: src(1200), srcset: `${src(600)} 600w, ${src(1200)} ${ph.w}w` };
 });
 const kinds = methodology.classifications.filter(c => c.kind === 'archetype');
-const archetypes = kinds.map(c => ({ code: c.code, name: c.name, short: ARCHETYPES[c.code].short, count: taggedWith(records, c.code).length }));
+// In the methodology's order, from brands that buy in nearly everything to makers that do nearly everything themselves.
+const archetypes = kinds.map(c => ({ code: c.code, name: c.name, short: ARCHETYPES[c.code].short, count: taggedWith(records, c.code).length, recs: recordsOf(records, c.code) }));
 // Six slips of real records, one from each of the first six archetypes that has a settled one, best evidence first.
 const slips = kinds
   .map(c => recordsOf(records, c.code).filter(r => !r.profile.is_seed).sort((a, b) => a.profile.confidence.localeCompare(b.profile.confidence))[0])
@@ -97,30 +99,33 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
   </section>
 
   <section class="kinds" aria-labelledby="kinds-h" data-rise>
-    <h2 id="kinds-h" class="giant">Archetypes</h2>
-    <p>Eight ways watches are made. None is better than another.</p>
+    <div class="kinds-text">
+      <h2 id="kinds-h" class="giant">Archetypes</h2>
+      <p>Eight ways watches are made, from buying nearly everything in to making nearly everything. None is better than another.</p>
+      <a href="/archetypes/">All eight, explained</a>
+    </div>
     <ul class="bars">
       {archetypes.map(a => (
         <li>
           <details>
-            <summary><span>{a.name}</span><span class="count">{a.count}</span></summary>
+            <summary><span class="name">{a.name}</span>{a.recs.length > 0 && <PatternStrip mini pattern={pattern(a.recs)} count={a.recs.length} caption="" />}<span class="count">{a.count}</span></summary>
             <p>{a.short}</p>
             {a.count > 0 && <a href={browseUrl(a.code)}>See {a.count === 1 ? 'the 1 watch' : `the ${a.count} watches`}</a>}
           </details>
         </li>
       ))}
     </ul>
-    <a href="/archetypes/">All eight, explained</a>
   </section>
 
   <section class="back" aria-labelledby="back-h">
     <div class="back-text">
       <h2 id="back-h">Open, and correctable</h2>
-      <p>{records.length} watches, {orgs.size} makers and suppliers, {sources.size} sources. No paid placement. Built in part with AI; every profile is meant to be traceable to public sources{provisional > 0 && `, and ${provisional} ${provisional === 1 ? 'record is' : 'records are'} still provisional`}.</p>
+      <p class="counts"><span><b>{records.length}</b> watches</span><span><b>{orgs.size}</b> makers and suppliers</span><span><b>{sources.size}</b> sources</span></p>
+      <p>No paid placement. Built in part with AI; every profile is meant to be traceable to public sources{provisional > 0 && `, and ${provisional} ${provisional === 1 ? 'record is' : 'records are'} still provisional`}.</p>
       <p class="links"><a href="/data/">Open data</a><a href="/corrections/">Corrections</a><a href="/about/">About the project</a></p>
     </div>
-    <figure class="stamp">
-      <Picture src="/images/guilloche-1200.jpg" srcset="/images/guilloche-1200.jpg 1200w, /images/guilloche-1600.jpg 1600w" sizes="132px" width={1200} height={800} alt="Engine-turned guilloché, close up." loading="lazy" />
+    <figure class="engine">
+      <Picture src="/images/guilloche-1200.jpg" srcset="/images/guilloche-1200.jpg 1200w, /images/guilloche-1600.jpg 1600w" sizes="(max-width: 1023px) 100vw, 40vw" width={1200} height={800} alt="Engine-turned guilloché, close up." loading="lazy" />
     </figure>
   </section>
 </Base>
@@ -130,7 +135,7 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
   :global(body:has(.output)) { overflow-x: clip; }
   /* Paper is printed in the light theme's inks whatever the theme. The numeral and hatching tokens are set again here
      because tokens built from other tokens are fixed where they are declared (on :root, in the page's theme). */
-  .sheet, .slip, .back {
+  .sheet, .slip, .back, .bars {
     --c-surface: #F7F8FA; --c-surface-2: #FFFFFF; --c-surface-sunk: #DCE0E6; --c-edge: #C9CFD8;
     --c-ink: #14233F; --c-ink-2: #4A5361; --c-ink-inverse: #F7F8FA; --c-action: #9C1A33; --c-action-hover: #7D1428; --c-focus: #9C1A33;
     --c-level-1: #D5DCE6; --c-level-2: #AFBCCF; --c-level-3: #7F93B0; --c-level-4: #4A6288; --c-level-5: #14233F;
@@ -180,7 +185,7 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
   .output { position: relative; display: grid; grid-template-rows: auto 1fr; min-height: 96svh; margin: var(--s-9) calc(50% - 50vw) 0; overflow: hidden; color: #F7F8FA; background: #0B121E; } /* dark under the photo, so the text reads before it loads */
   /* <picture> takes no box (global.css), so the photograph's <img> is placed behind the section itself. */
   .output :global(.out-photo) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.38); } /* dark enough for 4.5:1 under the text */
-  .out-text { position: relative; display: grid; gap: var(--s-4); max-width: 34rem; margin: var(--s-9) 0 0 18%; }
+  .out-text { position: relative; display: grid; align-content: start; gap: var(--s-4); max-width: 34rem; margin: var(--s-9) 0 0 18%; }
   .out-text h2 { font-size: var(--t-h1); }
   .out-text p { font-size: var(--t-lead); line-height: 1.4; }
   .slips { position: relative; align-self: end; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; gap: 12px; margin: var(--s-8) 0 0; padding: 0 var(--s-5); list-style: none; }
@@ -206,34 +211,39 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
     .slip:hover { translate: 0 -8px; }
   }
 
-  /* The archetypes: one word filling the column, then filled bars that open in place. */
-  .kinds { display: grid; justify-items: start; gap: var(--s-5); max-width: 40rem; margin: var(--s-10) auto 0; container-type: inline-size; }
-  .giant { width: 100%; font-size: 22.5cqw; line-height: 0.8; font-stretch: 62%; font-weight: 680; letter-spacing: -0.03em; text-transform: uppercase; }
-  .kinds > p { font-size: 18px; line-height: 1.5; }
-  .bars { display: grid; gap: 6px; width: 100%; margin: 0; padding: 0; list-style: none; }
-  .bars details { border-radius: var(--r-control); background: var(--c-surface); }
-  .bars summary { display: flex; align-items: center; gap: var(--s-4); min-height: 56px; padding: 0 var(--s-4); border-radius: var(--r-control); cursor: pointer; list-style: none; font-size: 18px; font-weight: 560; transition: background var(--d-quick) var(--ease); }
+  /* The archetypes: the word and its line on the left; on the right a sheet listing all eight, each with the most common
+     score its records show for each part (PatternStrip mini), opening in place. */
+  .kinds { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-8); align-items: start; margin-top: var(--s-10); }
+  .kinds-text { position: sticky; top: calc(var(--nav-h) + var(--s-6)); display: grid; justify-items: start; gap: var(--s-5); container-type: inline-size; }
+  .giant { width: 100%; font-size: 21cqw; line-height: 0.8; font-stretch: 62%; font-weight: 680; letter-spacing: -0.03em; text-transform: uppercase; }
+  .kinds-text p { font-size: var(--t-lead); line-height: 1.4; max-width: 30ch; }
+  .bars { display: grid; margin: 0; padding: var(--s-4); list-style: none; rotate: 0.6deg; }
+  .bars li:nth-child(even) { background: #EFEBE1; } /* every other entry a step darker, like a ledger, instead of rules */
+  .bars summary { display: flex; align-items: center; gap: var(--s-4); min-height: 64px; padding: 0 var(--s-3); cursor: pointer; list-style: none; font-size: 19px; font-weight: 580; transition: color var(--d-quick) var(--ease); }
   .bars summary::-webkit-details-marker { display: none; }
-  .bars summary:hover { background: var(--c-surface-2); }
-  .count { margin-left: auto; font-weight: 420; color: var(--c-ink-2); font-variant-numeric: tabular-nums; }
-  /* A plus that turns to a cross, so a closed bar reads as one that opens. */
+  .bars summary:hover .name { text-decoration: underline; }
+  .bars .name { flex: 1; min-width: 0; }
+  .count { width: 2ch; text-align: right; font-weight: 420; color: var(--c-ink-2); font-variant-numeric: tabular-nums; }
+  /* A plus that turns to a cross, so a closed entry reads as one that opens. */
   .bars summary::after { content: '+' / ''; width: 1em; font-size: 24px; font-weight: 400; line-height: 1; text-align: center; color: var(--c-ink-2); transition: rotate var(--d-quick) var(--ease); }
   .bars details[open] summary::after { rotate: 45deg; }
-  .bars details > :not(summary) { margin-inline: var(--s-4); }
-  .bars details p { font-size: 16px; line-height: 1.5; }
-  .bars details a { display: inline-block; margin: var(--s-2) var(--s-4) var(--s-4); }
+  .bars details p { max-width: 56ch; padding: 0 var(--s-2); font-size: 16px; line-height: 1.5; }
+  .bars details a { display: inline-block; margin: var(--s-2) var(--s-2) var(--s-4); color: var(--c-action); }
 
-  /* The back of the card: the facts, and one stamp. */
-  .back {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-6); align-items: start; max-width: 64rem; margin: var(--s-10) auto var(--s-9); padding: var(--s-7) var(--s-8);
-    background: #F7F4EC; }
-  .back-text { display: grid; gap: var(--s-4); }
+  /* The back of the papers: a full-width band of the same paper, the counts set large, and an engine-turned plate filling
+     its right side. It runs to the footer, so it closes the page instead of floating in it. */
+  .back { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 40%); margin: var(--s-10) calc(50% - 50vw) 0; }
+  :global(body:has(.back) .site-footer) { margin-top: 0; }
+  .back-text { display: grid; align-content: center; gap: var(--s-5); padding: var(--s-9) var(--s-8) var(--s-9) max(var(--gutter), calc((100vw - var(--page-max)) / 2)); } /* on the page's left edge */
   .back h2 { font-size: var(--t-h1); }
+  .counts { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-8); }
+  .counts span { display: grid; font-size: 16px; color: var(--c-ink-2); }
+  .counts b { font-size: clamp(56px, 6vw, 88px); line-height: 0.9; font-weight: 640; font-stretch: 70%; letter-spacing: -0.03em; color: var(--c-ink); font-variant-numeric: tabular-nums; }
   .back p { font-size: 18px; line-height: 1.55; max-width: 52ch; }
   .back a { color: var(--c-action); }
   .links { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); font-weight: 560; }
-  .stamp { width: 132px; margin: 0; padding: 6px; background: #FFFFFF; rotate: 3deg; }
-  .stamp :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
+  .engine { position: relative; min-height: 22rem; margin: 0; }
+  .engine :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
   /* Below 1280px six columns are too narrow for a slip, so the slips scroll sideways. */
   @media (max-width: 1279px) {
@@ -245,6 +255,11 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
     .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: var(--s-8); padding-block: var(--s-6) 0; }
     .papers { max-width: 36rem; }
     .out-text { margin: var(--s-8) var(--s-6) 0; }
+    .kinds { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
+    .kinds-text { position: static; max-width: 36rem; }
+    .back { grid-template-columns: minmax(0, 1fr); }
+    .back-text { padding: var(--s-8) var(--gutter); }
+    .engine { min-height: 14rem; }
   }
   @media (max-width: 639px) {
     .display { font-size: 12vw; }
@@ -252,8 +267,9 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
     .sheet { padding: var(--s-5) var(--s-4); }
     .plate { margin-top: calc(-1 * var(--s-4)); } /* no higher than the sheet's padding, so it never covers the buttons */
     .model { font-size: 24px; }
-    .back { grid-template-columns: 1fr; padding: var(--s-6) var(--s-4); }
-    .stamp { width: 96px; justify-self: end; }
+    .bars { padding-inline: var(--s-3); rotate: none; }
+    .bars summary { gap: var(--s-3); font-size: 17px; }
+    .bars :global(.pmini) { display: none; } /* too narrow for name, marks and count; the record pages carry the pattern */
   }
 </style>
 
