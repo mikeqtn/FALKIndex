@@ -154,6 +154,23 @@ test('desktop: the home page title and its search are on the first screen, even 
   } finally { await desktop.close(); }
 });
 
+// The papers on the home page card switch between the watches that have photographs.
+test('desktop: choosing a watch on the home page card shows that watch\'s papers', async () => {
+  const desktop = await chromium.launch();
+  try {
+    const page = await desktop.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(`${base}/`, { waitUntil: 'load' });
+    const shown = () => page.$$eval('#papers .sheet', els => (els as HTMLElement[]).filter(e => !e.hidden).map(e => e.getAttribute('aria-label')));
+    const first = await shown();
+    assert.equal(first.length, 1, 'one watch\'s papers at a time');
+    await page.locator('#papers .pick button').nth(1).click();
+    const second = await shown();
+    assert.equal(second.length, 1);
+    assert.notEqual(second[0], first[0], 'the second button shows another watch');
+    assert.equal(await page.locator('#papers .pick button').nth(1).getAttribute('aria-pressed'), 'true');
+  } finally { await desktop.close(); }
+});
+
 // An automated accessibility (axe) finding: small tap targets on /sources/, and the same links on record pages.
 test('desktop: source links are large enough to tap', async () => {
   const desktop = await chromium.launch();
