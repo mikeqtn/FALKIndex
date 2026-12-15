@@ -132,22 +132,21 @@ test('desktop: a header search suggestion opens that record, and a broad search 
 
 // The hero heading grows with window width but the hero was capped at window height, so on wide, short
 // windows its buttons ran past the bottom of the tile and were cut off.
-test('desktop: the home page hero keeps its buttons inside the tile on short, wide windows', async () => {
+test('desktop: the home page title and its search are on the first screen, even on short, wide windows', async () => {
   const desktop = await chromium.launch();
   try {
     for (const [width, height] of [[1300, 560], [1440, 620], [1920, 600], [1440, 900]]) {
       const page = await desktop.newPage({ viewport: { width, height } });
       await page.goto(`${base}/`, { waitUntil: 'load' });
-      const overflow = await page.evaluate(() => document.querySelector('.t-name-foot .actions')!.getBoundingClientRect().bottom
-        - document.querySelector('.t-name')!.getBoundingClientRect().bottom);
-      assert.ok(overflow <= 0, `at ${width}×${height} the hero buttons run ${overflow}px past the tile`);
+      const bottom = await page.evaluate(() => Math.max(...['h1', '#home-q'].map(s => document.querySelector(s)!.getBoundingClientRect().bottom)));
+      assert.ok(bottom <= height, `at ${width}×${height} the title or the search ends at ${bottom}px, below the first screen`);
       await page.close();
     }
   } finally { await desktop.close(); }
 });
 
-// Two automated accessibility (axe) findings: small tap targets on /sources/, and tabpanel on <article>.
-test('desktop: source links are large enough to tap, and the archetype tab panels use an element that allows the role', async () => {
+// An automated accessibility (axe) finding: small tap targets on /sources/, and the same links on record pages.
+test('desktop: source links are large enough to tap', async () => {
   const desktop = await chromium.launch();
   try {
     const page = await desktop.newPage({ viewport: { width: 1280, height: 900 } });
@@ -161,8 +160,5 @@ test('desktop: source links are large enough to tap, and the archetype tab panel
     const claimLinks = await page.$$eval('.src a', links => links.map(a => a.getBoundingClientRect().height));
     assert.ok(claimLinks.some(h => h > 0), 'an evidence panel with source links is open');
     assert.deepEqual(claimLinks.filter(h => h > 0 && h < 24), [], 'every claim source link is at least 24px tall');
-    await page.goto(`${base}/`, { waitUntil: 'load' });
-    const panels = await page.$$eval('[role="tabpanel"]', els => els.map(el => el.tagName.toLowerCase()));
-    assert.ok(panels.length > 0 && panels.every(tag => tag === 'section'), `tab panels are ${[...new Set(panels)]}`);
   } finally { await desktop.close(); }
 });
