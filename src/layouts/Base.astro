@@ -183,11 +183,13 @@ const links = [
       // Header search suggestions: a list under the box as the reader types. Arrow keys move through it, Enter or a
       // click opens that record's page, Escape closes it. Enter with nothing highlighted opens the record when only one
       // matches, and otherwise searches the records page. Without script the form still searches.
-      {
-        const input = document.getElementById('nav-q') as HTMLInputElement;
-        const list = document.getElementById('nav-suggest') as HTMLUListElement;
-        const status = document.getElementById('nav-suggest-status')!;
-        const data: { b: string; m: string; v: string; s: string; u: string }[] = JSON.parse(document.getElementById('nav-suggest-data')!.textContent!);
+      // The same list serves any page search marked up like the header's (the home page's, as home-q / home-suggest).
+      const data: { b: string; m: string; v: string; s: string; u: string }[] = JSON.parse(document.getElementById('nav-suggest-data')!.textContent!);
+      for (const id of ['nav', 'home']) {
+        const input = document.getElementById(`${id}-q`) as HTMLInputElement | null;
+        const list = document.getElementById(`${id}-suggest`) as HTMLUListElement | null;
+        const status = document.getElementById(`${id}-suggest-status`);
+        if (!input || !list || !status) continue;
         let shown: typeof data = [];
         let active = -1;
         const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); active = -1; };
@@ -200,7 +202,7 @@ const links = [
           active = i;
           [...list.children].forEach((li, j) => li.setAttribute('aria-selected', String(j === i)));
           if (i < 0) input.removeAttribute('aria-activedescendant');
-          else { input.setAttribute('aria-activedescendant', `nav-suggest-${i}`); list.children[i].scrollIntoView({ block: 'nearest' }); }
+          else { input.setAttribute('aria-activedescendant', `${id}-suggest-${i}`); list.children[i].scrollIntoView({ block: 'nearest' }); }
         };
         const render = () => {
           const q = input.value.trim().toLowerCase();
@@ -212,7 +214,7 @@ const links = [
             .sort((a, c) => Number(starts(c)) - Number(starts(a))).slice(0, 8);
           list.replaceChildren(...(shown.length ? shown.map((d, i) => {
             const li = document.createElement('li');
-            li.id = `nav-suggest-${i}`; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false');
+            li.id = `${id}-suggest-${i}`; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false');
             const brand = document.createElement('span'); brand.className = 'ns-brand'; brand.textContent = d.b;
             const model = document.createElement('span'); model.className = 'ns-model'; model.textContent = d.m;
             li.append(brand, model);

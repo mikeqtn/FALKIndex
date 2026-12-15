@@ -86,7 +86,7 @@ dl.pairs dd { margin: 0; }
 .nav-search kbd { position: absolute; right: 8px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 4px; background: var(--c-surface-2); color: var(--c-ink-2); font: 500 12px/1 var(--f-sans); pointer-events: none; }
 .nav-search input:focus + kbd, .nav-search input:not(:placeholder-shown) + kbd { display: none; }
 /* Suggestions: a menu that floats under the search box, so it is the one place a shadow belongs. */
-.site-nav .nav-suggest { /* .site-nav ul styles the nav links as a row; the suggestions are a column */
+.site-nav .nav-suggest, .find-box .nav-suggest { /* .site-nav ul styles the nav links as a row; the suggestions are a column */
   display: block;
   position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; width: max(100%, 19rem); max-height: min(60vh, 420px); overflow-y: auto;
   margin: 0; padding: 4px; list-style: none; border-radius: var(--r-plate); background: var(--c-surface-2);

@@ -40,7 +40,12 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
       <p class="lead">FALK Index shows, watch by watch, how much of the work a brand does itself, and the sources behind each finding.</p>
       <form class="find" action="/records/" method="get" role="search">
         <label class="sr-only" for="home-q">Search {records.length} watches</label>
-        <input id="home-q" name="q" type="search" placeholder="Try Tudor, 3861 or guilloché" />
+        <div class="find-box">
+          <input id="home-q" name="q" type="search" placeholder="Try Tudor, 3861 or guilloché" autocomplete="off"
+            role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="home-suggest" />
+          <ul id="home-suggest" class="nav-suggest" role="listbox" aria-label="Suggested watches" hidden></ul>
+          <p class="sr-only" id="home-suggest-status" aria-live="polite"></p>
+        </div>
         <button class="btn" type="submit">Search</button>
       </form>
       <a href="/records/">Browse all {records.length} watches</a>
@@ -102,7 +107,6 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
     <div class="kinds-text">
       <h2 id="kinds-h" class="giant">Archetypes</h2>
       <p>Eight ways watches are made, from buying nearly everything in to making nearly everything. None is better than another.</p>
-      <a href="/archetypes/">All eight, explained</a>
     </div>
     <ul class="bars">
       {archetypes.map(a => (
@@ -114,6 +118,7 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
           </details>
         </li>
       ))}
+      <li class="more"><a href="/archetypes/">All eight, explained</a></li>
     </ul>
   </section>
 
@@ -150,7 +155,8 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
   .display { font-size: clamp(48px, 6.2vw, 100px); line-height: 0.94; font-stretch: 70%; font-weight: 640; letter-spacing: -0.035em; max-width: 8em; }
   .lead { font-size: var(--t-lead); line-height: 1.4; max-width: 34ch; }
   .find { display: flex; gap: var(--s-2); width: 100%; max-width: 34rem; margin-top: var(--s-3); }
-  .find input { flex: 1; min-width: 0; min-height: 52px; padding: 0 var(--s-4); border: 0; border-radius: var(--r-control); background: var(--c-surface-2); color: var(--c-ink); font: inherit; font-size: 18px; }
+  .find-box { position: relative; flex: 1; min-width: 0; }
+  .find input { width: 100%; min-height: 52px; padding: 0 var(--s-4); border: 0; border-radius: var(--r-control); background: var(--c-surface-2); color: var(--c-ink); font: inherit; font-size: 18px; }
   .find .btn { min-height: 52px; }
 
   /* The papers: a heading with the watches to choose from, then the sheet, tilted a little, its photograph tipped in. */
@@ -228,6 +234,10 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
   .bars summary::after { content: '+' / ''; width: 1em; font-size: 24px; font-weight: 400; line-height: 1; text-align: center; color: var(--c-ink-2); transition: rotate var(--d-quick) var(--ease); }
   .bars details[open] summary::after { rotate: 45deg; }
   .bars details p { max-width: 56ch; padding: 0 var(--s-2); font-size: 16px; line-height: 1.5; }
+  /* The last line of the sheet sends the reader on, set like the entries above it. */
+  .bars .more a { display: flex; align-items: center; min-height: 64px; padding: 0 var(--s-3); color: var(--c-action); font-size: 19px; font-weight: 580; text-decoration: none; }
+  .bars .more a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .bars .more a::after { content: '→' / ''; margin-left: auto; padding-right: 2px; font-size: 22px; }
   .bars details a { display: inline-block; margin: var(--s-2) var(--s-2) var(--s-4); color: var(--c-action); }
 
   /* The back of the papers: a full-width band of the same paper, the counts set large, and an engine-turned plate filling
