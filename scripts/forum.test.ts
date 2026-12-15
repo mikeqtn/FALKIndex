@@ -6,6 +6,7 @@ import { pool } from '../server/db.ts';
 import { realm } from '../server/accounts.ts';
 import { createApp } from '../server/index.ts';
 import { FORUM_THREADS_PER_HOUR, rateLimitKey } from '../server/api.ts';
+import { applyForumCategories, FORUM_CATEGORIES, movedCategory } from '../server/forumCategories.ts';
 import { alertModerators, createThread, deletePost, editPost, listAllThreads, listCategories, listQuery, listReports, listThreads, markRead, MAX_REPLY_DEPTH, moderateThread, NEW_MEMBER, notifications, POSTS_PAGE,
   recentThreads, recordsUnderDiscussion, recordThreads, removeMember, REPORT_ALERTS_PER_HOUR, reply, reportPost, resolveReport, searchForum, setPostHidden, suggestThreads, threadDetail, vote, voteInput } from '../server/forum.ts';
 
@@ -43,7 +44,7 @@ test('editing a post keeps its earlier text, which cannot be rewritten', () => f
   await refused(db, 'UPDATE falk_forum_post SET edited_at=NULL WHERE id=$1', [post], /follows its body/);
 }));
 
-test('posts and threads are never deleted, moved or reassigned', () => forum(async (db, { thread, post, moderator }) => {
+test('posts and threads are never deleted or reassigned, though a thread can change category', () => forum(async (db, { thread, post, moderator }) => {
   await refused(db, 'DELETE FROM falk_forum_post WHERE id=$1', [post], /never deleted/);
   await refused(db, 'TRUNCATE falk_forum_post CASCADE', [], /never deleted|append-only/);
   await refused(db, 'UPDATE falk_forum_post SET author_id=$2 WHERE id=$1', [post, moderator], /cannot be moved or reassigned/);
@@ -53,7 +54,63 @@ test('posts and threads are never deleted, moved or reassigned', () => forum(asy
   await refused(db, "UPDATE falk_forum_thread SET last_post_at=last_post_at - interval '1 day' WHERE id=$1", [thread], /cannot be rewritten/);
   // What moderation may change.
   await db.query('UPDATE falk_forum_thread SET pinned=true,locked=true WHERE id=$1', [thread]);
+  // A thread can move to another category (merging categories), and keeps its author, title and dates.
+  await db.query("INSERT INTO falk_forum_category(id,name,description,position) VALUES('test-other','Other','For tests',98)");
+  await db.query("UPDATE falk_forum_thread SET category_id='test-other' WHERE id=$1", [thread]);
+  await refused(db, 'UPDATE falk_forum_thread SET author_id=$2 WHERE id=$1', [thread, moderator], /cannot be rewritten/);
+  await refused(db, "UPDATE falk_forum_thread SET category_id='test-category',created_at=created_at - interval '1 day' WHERE id=$1", [thread], /cannot be rewritten/);
 }));
+
+test('merging categories moves every thread, retires the old categories once, and records it', () => forum(async (db, { author }) => {
+  // The six categories the forum opened with, each holding a thread; a dev database may already have them.
+  const opened = ['general', 'watchmaking', 'brands', 'research', 'falk-index', 'community'];
+  const threads = new Map<string, string>();
+  for (const [i, id] of opened.entries()) {
+    await db.query("INSERT INTO falk_forum_category(id,name,description,position) VALUES($1,$1,'Opened with',$2) ON CONFLICT(id) DO NOTHING", [id, 50 + i]);
+    const t = (await db.query('INSERT INTO falk_forum_thread(category_id,author_id,title) VALUES($1,$2,$3) RETURNING id', [id, author, `Merge test ${id} ${randomUUID()}`])).rows[0].id;
+    await db.query("INSERT INTO falk_forum_post(thread_id,author_id,body) VALUES($1,$2,'Kept')", [t, author]);
+    threads.set(id, t);
+  }
+  const posts = async () => (await db.query('SELECT count(*)::int AS n FROM falk_forum_post')).rows[0].n as number;
+  const merges = async () => (await db.query("SELECT count(*)::int AS n FROM falk_audit_event WHERE action='forum_categories_merged'")).rows[0].n as number;
+  const [postsBefore, mergesBefore] = [await posts(), await merges()];
+
+  const first = await applyForumCategories(db, author);
+  const categories = (await db.query('SELECT id FROM falk_forum_category WHERE id = ANY($1) ORDER BY position', [opened])).rows.map(r => r.id);
+  assert.deepEqual(categories, FORUM_CATEGORIES.map(c => c.id), 'only the merged categories remain, in order');
+  assert.equal(FORUM_CATEGORIES.length, 3);
+  for (const [from, id] of threads) {
+    const now = (await db.query('SELECT category_id FROM falk_forum_thread WHERE id=$1', [id])).rows[0].category_id;
+    assert.equal(now, movedCategory(from) ?? from, `the ${from} thread`);
+  }
+  assert.ok(first.moved >= 3, 'the brands, research and community threads moved');
+  assert.equal(await merges(), mergesBefore + 1, 'the merge is recorded once');
+  const event = (await db.query("SELECT actor_id,payload FROM falk_audit_event WHERE action='forum_categories_merged' ORDER BY created_at DESC LIMIT 1")).rows[0];
+  assert.equal(event.actor_id, author);
+  for (const from of ['brands', 'research', 'community'])
+    assert.ok(event.payload.threads[from].includes(threads.get(from)), `the audit event names the thread that left ${from}`);
+  for (const c of FORUM_CATEGORIES) for (const t of c.threads)
+    assert.equal((await db.query('SELECT count(*)::int AS n FROM falk_forum_thread WHERE category_id=$1 AND title=$2', [c.id, t.title])).rows[0].n, 1, t.title);
+  assert.equal(await posts(), postsBefore + first.created, 'no post is lost, and each new starter thread has its opening post');
+
+  const again = await applyForumCategories(db, author);
+  assert.deepEqual(again, { created:0, moved:0 }, 'running it again changes nothing');
+  assert.equal(await merges(), mergesBefore + 1);
+}));
+
+test('a thread started in a retired category goes to the category that replaced it', () => members(async (db, m) => {
+  // A form loaded before the merge can still offer a retired category.
+  await db.query("INSERT INTO falk_forum_category(id,name,description,position) VALUES('watchmaking','Watchmaking','For tests',97) ON CONFLICT(id) DO NOTHING");
+  const { thread } = await createThread(m.alice, { category:'brands', title:'Posted from an old form', body:'Still lands somewhere.' }, db);
+  assert.equal((await db.query('SELECT category_id FROM falk_forum_thread WHERE id=$1', [thread])).rows[0].category_id, 'watchmaking');
+}));
+
+test('a retired category points to the category its threads moved to', () => {
+  const current = new Set(FORUM_CATEGORIES.map(c => c.id));
+  assert.deepEqual(Object.fromEntries(['community', 'brands', 'research'].map(id => [id, movedCategory(id)])), { community:'general', brands:'watchmaking', research:'watchmaking' });
+  for (const id of current) assert.equal(movedCategory(id), undefined, `${id} is current`);
+  for (const id of ['constructor', 'toString', 'no-such-category']) assert.equal(movedCategory(id), undefined, id);
+});
 
 test('a new post moves its thread to the top of the listing', () => forum(async (db, { thread, author }) => {
   const before = (await db.query('SELECT last_post_at FROM falk_forum_thread WHERE id=$1', [thread])).rows[0].last_post_at;

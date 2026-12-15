@@ -2,6 +2,7 @@
 import ForumLayout from '../../layouts/ForumLayout.astro';
 import NewThreadForm from '../../components/forum/NewThreadForm.tsx';
 import { navCategories } from '../../../server/forum.ts';
+import { movedCategory } from '../../../server/forumCategories.ts';
 import { getCatalogue } from '../../lib/data.ts';
 import { forumLinks, hasSession, signInHref } from '../../lib/forum.ts';
 const signIn = signInHref(Astro.url.pathname + Astro.url.search);
@@ -9,7 +10,8 @@ if (!hasSession(Astro.request.headers.get('cookie'))) return Astro.redirect(sign
 // The form renders on the server when it knows the reader; otherwise as placeholders until the browser checks.
 const [account, { records }, categories] = await Promise.all([Astro.locals.account?.() ?? null, getCatalogue(Astro.locals), navCategories()]);
 if (account) Astro.response.headers.set('Cache-Control', 'private, no-store');
-const requested = Astro.url.searchParams.get('category') ?? '';
+const asked = Astro.url.searchParams.get('category') ?? '';
+const requested = movedCategory(asked) ?? asked;
 const category = categories.some(c => c.id === requested) ? requested : '';
 const found = records.find(r => r.id === Astro.url.searchParams.get('record'));
 const record = found ? { id:found.id, name:`${found.brandName} ${found.model}` } : null;

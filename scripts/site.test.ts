@@ -312,6 +312,12 @@ test('the forum renders for anonymous readers, and record pages link to their di
   }
   for (const path of ['/forum/no-such-category/', '/forum/t/not-a-thread', '/forum/records/no/such-record/', '/forum/no/such/page/'])
     assert.equal((await fetch(`${base}${path}`)).status, 404, path);
+  // The categories merged in server/forumCategories.ts keep their old addresses, pointing at where the threads went.
+  for (const [from, to] of [['brands', 'watchmaking'], ['research', 'watchmaking'], ['community', 'general']]) {
+    const moved = await fetch(`${base}/forum/${from}/?page=2`, { redirect:'manual' });
+    assert.equal(moved.status, 301, from);
+    assert.match(moved.headers.get('location') ?? '', new RegExp(`/${to}/$`), from);
+  }
   assert.match(read(join(dist, `records/${record}/index.html`)), new RegExp(`href="/forum/records/${record}/"`));
 });
 

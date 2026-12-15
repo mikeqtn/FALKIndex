@@ -80,8 +80,13 @@ New-member limits are `NEW_MEMBER` in `server/forum.ts`. Report alerts go to the
 
 The forum is its own site: `src/layouts/ForumLayout.astro` and `src/styles/forum.css`, with no main-site
 header, footer or stylesheet. To create its categories and starter threads, run
-`npm run forum:seed -- --author <administrator's username>`. It is safe to run again, and it never changes
-a thread that already exists. Edit the starter text in `scripts/forum-seed.ts` first if you want different wording.
+`npm run forum:seed -- --author <administrator's username>`. It is safe to run again. It never changes a
+thread's text or replies, but it moves threads out of a retired category into the one that replaced it, deletes
+the retired category, and records the move in the audit log. The categories, the retired ones and the starter
+text are in `server/forumCategories.ts`; edit them there first if you want different wording.
+After a Publish that changes the categories, run the seed once against production: until then the old category
+addresses already redirect, but their threads have not moved. The seed needs `db/017-forum-thread-category.sql`
+in production, and stops with "cannot be rewritten" if it is missing, changing nothing.
 
 ## Publish
 
