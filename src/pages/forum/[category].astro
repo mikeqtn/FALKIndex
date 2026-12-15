@@ -2,8 +2,12 @@
 import ForumLayout from '../../layouts/ForumLayout.astro';
 import ThreadBrowser from '../../components/forum/ThreadBrowser.astro';
 import { listQuery, listThreads } from '../../../server/forum.ts';
+import { movedCategory } from '../../../server/forumCategories.ts';
 import { forumPath } from '../../lib/forum.ts';
 const id = Astro.params.category ?? '';
+// A merged category's old address goes to the category its threads moved to; its page numbers no longer apply.
+const moved = movedCategory(id);
+if (moved) return Astro.redirect(forumPath(`/${moved}/`), 301);
 const query = listQuery.safeParse({ page:Astro.url.searchParams.get('page') ?? undefined, sort:Astro.url.searchParams.get('sort') ?? undefined });
 const listing = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(id) && query.success ? await listThreads(id, query.data.page, query.data.sort) : null;
 if (!listing || !query.success) return Astro.rewrite('/forum/not-found/');
