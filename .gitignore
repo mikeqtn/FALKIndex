@@ -3,7 +3,10 @@ node_modules/
 dist/
 .astro/
 .env
-.claude/
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/falk-orch/
 .agents/
 attached_assets/
 .taste-skill/
