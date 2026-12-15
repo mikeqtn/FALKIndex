@@ -12,9 +12,9 @@
     "semantic_hash": "41a528ede0478fb4292876c318e0239d"
   },
   ".github/workflows/validate.yml": {
-    "mtime": 1795048552.1805456,
-    "seen": 1795122118.722938,
-    "ast_hash": "bef26094b04bd598ef7823426a8003d0",
+    "mtime": 1795129912.5634942,
+    "seen": 1797355930.6835442,
+    "ast_hash": "15ed0283f60a649e920362925b9a4aea",
     "semantic_hash": ""
   },
   "astro.config.mjs": {
@@ -636,9 +636,9 @@
     "semantic_hash": ""
   },
   "data/sources.yaml": {
-    "mtime": 1795053935.0906963,
-    "seen": 1795122118.7248409,
-    "ast_hash": "37feee6afb634928f9a6654d1a99849f",
+    "mtime": 1795129912.5745351,
+    "seen": 1797355930.693204,
+    "ast_hash": "2bdb5875354e12798835bc8bfc104d0c",
     "semantic_hash": ""
   },
   "data/watches/a-lange-sohne/lange-1.yaml": {
@@ -840,9 +840,9 @@
     "semantic_hash": ""
   },
   "data/watches/laurent-ferrier/classic-micro-rotor.yaml": {
-    "mtime": 1795053935.1049886,
-    "seen": 1795122118.724926,
-    "ast_hash": "b506a85d2f24a15b5f690e0c746f4eb5",
+    "mtime": 1795129912.579471,
+    "seen": 1797355930.696748,
+    "ast_hash": "e98f3621a58456e05431c08415b56d9f",
     "semantic_hash": ""
   },
   "data/watches/lesablier/chronosport.yaml": {
@@ -985,74 +985,74 @@
   },
   "db/001-foundation.sql": {
     "mtime": 1792520073.0560746,
-    "seen": 1794170905.77844,
-    "ast_hash": "",
+    "seen": 1797355977.183993,
+    "ast_hash": "8a9fbd2f3e9193c0b94b3b2774f8c5c6",
     "semantic_hash": ""
   },
   "db/002-guest-corrections.sql": {
     "mtime": 1792520073.0564213,
-    "seen": 1794170905.778443,
-    "ast_hash": "",
+    "seen": 1797355977.183996,
+    "ast_hash": "99b6c8855ad2c5da2ada6f1217de4eaa",
     "semantic_hash": ""
   },
   "db/003-immutable-claims.sql": {
     "mtime": 1793307631.5409594,
-    "seen": 1794170905.7784462,
-    "ast_hash": "",
+    "seen": 1797355977.1839979,
+    "ast_hash": "0f7bd1e5954303256f53b60c340568b1",
     "semantic_hash": ""
   },
   "db/004-account-deletion.sql": {
     "mtime": 1794026071.771637,
-    "seen": 1794170905.7784479,
-    "ast_hash": "",
+    "seen": 1797355977.184001,
+    "ast_hash": "2bce459c520690224c9445e729e8988f",
     "semantic_hash": ""
   },
   "db/005-forum.sql": {
     "mtime": 1794026071.7723262,
-    "seen": 1794170905.778451,
-    "ast_hash": "",
+    "seen": 1797355977.184003,
+    "ast_hash": "8762ecdbda8963ed720670f03d25cc13",
     "semantic_hash": ""
   },
   "db/006-forum-replies.sql": {
     "mtime": 1794026071.773046,
-    "seen": 1794170905.778454,
-    "ast_hash": "",
+    "seen": 1797355977.184005,
+    "ast_hash": "88b8febd02da905bd404dbc86b9139df",
     "semantic_hash": ""
   },
   "db/007-query-indexes.sql": {
     "mtime": 1794026071.7738173,
-    "seen": 1794170905.778456,
-    "ast_hash": "",
+    "seen": 1797355977.184008,
+    "ast_hash": "80990cf9df8d01c99f290f569bd81047",
     "semantic_hash": ""
   },
   "db/008-forum-votes.sql": {
     "mtime": 1794026071.7744584,
-    "seen": 1794170905.778462,
-    "ast_hash": "",
+    "seen": 1797355977.18401,
+    "ast_hash": "42d2088c27c5bb9804deec8123a744f0",
     "semantic_hash": ""
   },
   "db/009-forum-images.sql": {
     "mtime": 1794026071.7750854,
-    "seen": 1794170905.778464,
-    "ast_hash": "",
+    "seen": 1797355977.184012,
+    "ast_hash": "de2b13e3c9cabfff09834dc477ddc937",
     "semantic_hash": ""
   },
   "db/010-forum-author-indexes.sql": {
     "mtime": 1794026071.775841,
-    "seen": 1794170905.7784672,
-    "ast_hash": "",
+    "seen": 1797355977.184015,
+    "ast_hash": "b2bb613f6bce8de7f38a2060dfea91b5",
     "semantic_hash": ""
   },
   "db/011-member-new-watches.sql": {
     "mtime": 1794026071.7765849,
-    "seen": 1794170905.7784698,
-    "ast_hash": "",
+    "seen": 1797355977.184017,
+    "ast_hash": "2082cda87f04f547d3af7784042b705b",
     "semantic_hash": ""
   },
   "db/012-review-event-clock.sql": {
     "mtime": 1794026071.7773395,
-    "seen": 1794170905.778472,
-    "ast_hash": "",
+    "seen": 1797355977.1840189,
+    "ast_hash": "5819f9b9d390a2703908c4098cd1f796",
     "semantic_hash": ""
   },
   "package.json": {
@@ -1212,9 +1212,9 @@
     "semantic_hash": ""
   },
   "scripts/site.test.ts": {
-    "mtime": 1795122810.3693442,
-    "seen": 1795125125.05122,
-    "ast_hash": "b68a59d5148a54fdb7943e9569ac670f",
+    "mtime": 1797355893.3219988,
+    "seen": 1797355930.701906,
+    "ast_hash": "c0f982f825cac3695ea5e4a2e194a39e",
     "semantic_hash": ""
   },
   "scripts/support.test.ts": {
@@ -1230,9 +1230,9 @@
     "semantic_hash": "5aa4122267cf546ddd7f7558cd2666c4"
   },
   "scripts/validate.test.ts": {
-    "mtime": 1794960076.9762633,
-    "seen": 1795122118.7264938,
-    "ast_hash": "66248668b85d07f062aa09aa470914fc",
+    "mtime": 1795129912.596733,
+    "seen": 1797355930.702092,
+    "ast_hash": "6bce979eebed46cd78bd5eb48c8c79fa",
     "semantic_hash": ""
   },
   "scripts/validate.ts": {
@@ -1296,9 +1296,9 @@
     "semantic_hash": ""
   },
   "server/index.ts": {
-    "mtime": 1794960076.9874558,
-    "seen": 1795122118.727016,
-    "ast_hash": "d74186869ef704496abca28da051c997",
+    "mtime": 1797355893.3239594,
+    "seen": 1797355930.7032151,
+    "ast_hash": "1a2d11cb10ba2f34e33b9896f160dc4b",
     "semantic_hash": ""
   },
   "server/middlewares/clerkProxyMiddleware.ts": {
@@ -1416,9 +1416,9 @@
     "semantic_hash": "a43ed4e8a5257b7b61d1256caab39cac"
   },
   "src/components/accounts/AccountApp.tsx": {
-    "mtime": 1795047667.5680892,
-    "seen": 1795122118.72806,
-    "ast_hash": "ce894983bcbbbb85716662d4e3c45e48",
+    "mtime": 1795128216.471317,
+    "seen": 1797355930.705614,
+    "ast_hash": "f26634f4ebf44932aff0b8900301c713",
     "semantic_hash": ""
   },
   "src/components/accounts/AccountCheck.tsx": {
@@ -1470,10 +1470,10 @@
     "semantic_hash": ""
   },
   "src/components/accounts/PublicProfileApp.tsx": {
-    "mtime": 1794026071.8264005,
-    "seen": 1794170905.778666,
-    "ast_hash": "cac1c491536a55c2a72dad4a46760493",
-    "semantic_hash": "cac1c491536a55c2a72dad4a46760493"
+    "mtime": 1795128216.473473,
+    "seen": 1797355930.706558,
+    "ast_hash": "a172a2a6f5d81e7241ac59ee18b78814",
+    "semantic_hash": ""
   },
   "src/components/accounts/api.ts": {
     "mtime": 1792520073.0712998,
@@ -1542,15 +1542,15 @@
     "semantic_hash": "f3ac40a284ad05cc84d1bc6b3bcad07a"
   },
   "src/layouts/Base.astro": {
-    "mtime": 1795122810.383466,
-    "seen": 1795125125.063435,
-    "ast_hash": "12f01d597abf90ebd264353d3012a52f",
+    "mtime": 1797355893.3260405,
+    "seen": 1797355930.7081048,
+    "ast_hash": "e3a47dfb35ba14533b47305d491492cf",
     "semantic_hash": ""
   },
   "src/layouts/ForumLayout.astro": {
-    "mtime": 1795120643.9684048,
-    "seen": 1795122118.7293901,
-    "ast_hash": "e6a09d0300277dfd2ab43d1b9fddc49a",
+    "mtime": 1797355893.326957,
+    "seen": 1797355930.7081091,
+    "ast_hash": "4d413523c38b3f5baa648f7408eae6e9",
     "semantic_hash": ""
   },
   "src/lib/archetypes.ts": {
@@ -1584,9 +1584,9 @@
     "semantic_hash": ""
   },
   "src/lib/inline-scripts.mjs": {
-    "mtime": 1795124984.9303148,
-    "seen": 1795125125.064308,
-    "ast_hash": "2ad0015c0a5800f80f8669a2fcae2b56",
+    "mtime": 1797355893.3277292,
+    "seen": 1797355930.708661,
+    "ast_hash": "bcec948075b84c6c67185319229b552b",
     "semantic_hash": ""
   },
   "src/lib/og.ts": {
@@ -1596,22 +1596,16 @@
     "semantic_hash": "67afd399d5639f8d21505478bbdc3b9d"
   },
   "src/lib/page-csp.ts": {
-    "mtime": 1794026071.8404102,
-    "seen": 1794170905.7787268,
-    "ast_hash": "2625fbe1b8dcd7cb3baf8079a5b93c78",
-    "semantic_hash": "2625fbe1b8dcd7cb3baf8079a5b93c78"
+    "mtime": 1797355893.3284261,
+    "seen": 1797355930.708877,
+    "ast_hash": "2b39d6d5f0e0983d496bfc841876d255",
+    "semantic_hash": ""
   },
   "src/lib/post-text.ts": {
     "mtime": 1794026071.8409991,
     "seen": 1794170905.778729,
     "ast_hash": "44660f4e1130aa8f73f01f3d020da397",
     "semantic_hash": "44660f4e1130aa8f73f01f3d020da397"
-  },
-  "src/lib/publisher.ts": {
-    "mtime": 1794026071.8414958,
-    "seen": 1794170905.778732,
-    "ast_hash": "b29192dd41eefba46a145a84d70f7461",
-    "semantic_hash": "b29192dd41eefba46a145a84d70f7461"
   },
   "src/lib/watch-photos.ts": {
     "mtime": 1795119718.6053433,
@@ -1626,9 +1620,9 @@
     "semantic_hash": "70a11172cde02d59f2dfaf397b4f79f7"
   },
   "src/pages/about.astro": {
-    "mtime": 1795125038.5680044,
-    "seen": 1795125125.065511,
-    "ast_hash": "2893c6bc5f4a99cb913a3168d8a9603e",
+    "mtime": 1795126499.3893702,
+    "seen": 1797355930.709305,
+    "ast_hash": "e48a3becb2e30f226ab9cf9b89474017",
     "semantic_hash": ""
   },
   "src/pages/account.astro": {
@@ -1776,9 +1770,9 @@
     "semantic_hash": "e4a540ab86f21422f66ec4a63d9bf8aa"
   },
   "src/pages/index.astro": {
-    "mtime": 1795124984.9329445,
-    "seen": 1795125125.069985,
-    "ast_hash": "21e9f9628d009cbcaaf3ff3d1f60ff1c",
+    "mtime": 1795125637.4755428,
+    "seen": 1797355930.712069,
+    "ast_hash": "39ce02a8b4156b52cf5a5638f18f4d89",
     "semantic_hash": ""
   },
   "src/pages/methodology.astro": {
@@ -1818,9 +1812,9 @@
     "semantic_hash": "9d15fe7fdf6b172f2e81eabbdba9046d"
   },
   "src/pages/records/[brand]/[model].astro": {
-    "mtime": 1795119718.6097152,
-    "seen": 1795122118.732606,
-    "ast_hash": "e291fc2f1d863750dcabaeef72c1dc09",
+    "mtime": 1795126499.3911674,
+    "seen": 1797355930.712748,
+    "ast_hash": "bc2837c49560ed8375cd8a11bc0183e2",
     "semantic_hash": ""
   },
   "src/pages/records/[brand]/[model].json.ts": {
@@ -1866,9 +1860,9 @@
     "semantic_hash": "eddc4ef0e27f917a3811b2075e79fe1d"
   },
   "src/pages/sources.astro": {
-    "mtime": 1795122810.4067607,
-    "seen": 1795125125.073001,
-    "ast_hash": "13d19dda05f363bd95ea9c912a909c9a",
+    "mtime": 1795129912.6216438,
+    "seen": 1797355930.713516,
+    "ast_hash": "4c5253d6bd5cb20da00a195e4f8949db",
     "semantic_hash": ""
   },
   "src/pages/terms.astro": {
@@ -1914,16 +1908,16 @@
     "semantic_hash": "859e29a567123820221e9d2c047c2fdb"
   },
   "docs/DESIGN.md": {
-    "mtime": 1795125055.8242934,
-    "seen": 1795125125.0750809,
-    "ast_hash": "ca6ef73c0e066bafe82436799ccb783e",
+    "mtime": 1795129912.586288,
+    "seen": 1797355930.714253,
+    "ast_hash": "c148337faee586d00528f35faac07713",
     "semantic_hash": ""
   },
   "docs/EDITORIAL.md": {
-    "mtime": 1794026071.7797573,
-    "seen": 1794170905.778867,
-    "ast_hash": "708b741acf51e9aed604b668f1cf91bb",
-    "semantic_hash": "708b741acf51e9aed604b668f1cf91bb"
+    "mtime": 1795129912.5901709,
+    "seen": 1797355930.7142558,
+    "ast_hash": "5d2352d332635dcac052e69bdcc14ed9",
+    "semantic_hash": ""
   },
   "docs/PLAN.md": {
     "mtime": 1793121364.143341,
@@ -2088,9 +2082,9 @@
     "semantic_hash": ""
   },
   "scripts/check-excerpts.ts": {
-    "mtime": 1794960076.9563081,
-    "seen": 1795122118.7252128,
-    "ast_hash": "e717a504d2916f68e45096a2cc93520f",
+    "mtime": 1795129912.5941727,
+    "seen": 1797355930.6997309,
+    "ast_hash": "1dde63d9afecea428ecf67d1cb8728d6",
     "semantic_hash": ""
   },
   "scripts/cleanup-forum-images.ts": {
@@ -2157,6 +2151,42 @@
     "mtime": 1794960076.7772868,
     "seen": 1795122118.733425,
     "ast_hash": "7a6f381e90964e35b3e4be49c442ce21",
+    "semantic_hash": ""
+  },
+  "skills-lock.json": {
+    "mtime": 1795213088.84309,
+    "seen": 1797355930.7044039,
+    "ast_hash": "72bf680f8c6cd697fe7acbb9c9473992",
+    "semantic_hash": ""
+  },
+  ".claude/skills/falk-orch/SKILL.md": {
+    "mtime": 1797355893.3198185,
+    "seen": 1797355930.713801,
+    "ast_hash": "69ae7246b51e3d5aa9dd6888d151db5a",
+    "semantic_hash": ""
+  },
+  "db/013-forum-messages.sql": {
+    "mtime": 1794960076.9001706,
+    "seen": 1797355977.184022,
+    "ast_hash": "7d0d130789351480301515693e6410f2",
+    "semantic_hash": ""
+  },
+  "db/014-forum-message-edits.sql": {
+    "mtime": 1794960076.9022102,
+    "seen": 1797355977.184024,
+    "ast_hash": "6d77b743474c0470328d39cb1752abe4",
+    "semantic_hash": ""
+  },
+  "db/015-forum-message-body-rename.sql": {
+    "mtime": 1794960076.9029357,
+    "seen": 1797355977.184026,
+    "ast_hash": "17224f29aa88a57b0fc16ff5eb56e8b6",
+    "semantic_hash": ""
+  },
+  "db/016-forum-conversation-clear.sql": {
+    "mtime": 1794960076.9035006,
+    "seen": 1797355977.184028,
+    "ast_hash": "9ef9469922b19515be5468ec559bd647",
     "semantic_hash": ""
   },
   "package-lock.json": {
