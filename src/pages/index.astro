@@ -29,15 +29,6 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
   potentialAction: { '@type': 'SearchAction', target: `${origin}/records/?q={search_term_string}`, 'query-input': 'required name=search_term_string' },
 }}>
   <div class="home">
-    <div class="stage">
-      {photos.map((p, i) => (
-        <figure class:list={['shot', { on: i === 0 }]} data-for={p.for} inert={i !== 0}>
-          <Picture src={img(p.src, 1600)} srcset={`${img(p.src, 800)} 800w, ${img(p.src, 1600)} ${Math.min(p.w, 1600)}w`} sizes="(min-width: 1024px) 45vw, 100vw" width={p.w} height={p.h} alt={p.alt} loading={i === 0 ? 'eager' : 'lazy'} />
-          <figcaption>{p.href ? <a href={p.href}>{p.caption}</a> : p.caption}</figcaption>
-        </figure>
-      ))}
-    </div>
-
     <div class="column">
       <section class="hero" data-photo="hero" aria-labelledby="hero-title">
         <h1 id="hero-title" class="display">Who really makes your watch?</h1>
@@ -81,13 +72,23 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
         Built in part with AI; every profile is meant to be traceable to public sources{provisional > 0 && `, and ${provisional} ${provisional === 1 ? 'record is' : 'records are'} still provisional`}. <a href="/about/">About the project</a>
       </p>
     </div>
+
+    <div class="stage">
+      {photos.map((p, i) => (
+        <figure class:list={['shot', { on: i === 0 }]} data-for={p.for} inert={i !== 0}>
+          <Picture src={img(p.src, 1600)} srcset={`${img(p.src, 800)} 800w, ${img(p.src, 1600)} ${Math.min(p.w, 1600)}w`} sizes="(min-width: 1024px) 45vw, 100vw" width={p.w} height={p.h} alt={p.alt} loading={i === 0 ? 'eager' : 'lazy'} />
+          <figcaption>{p.href ? <a href={p.href}>{p.caption}</a> : p.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
   </div>
 </Base>
 
 <style>
   /* Desktop: the photograph on the left stays put (45%); the reading column on the right scrolls past it. */
   .home { display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); gap: var(--s-7); padding-top: 8px; }
-  .stage { position: sticky; top: calc(var(--nav-h) + 8px); height: calc(100svh - var(--nav-h) - 16px); min-height: 480px; border-radius: var(--r-plate); overflow: hidden; background: var(--c-surface-sunk); }
+  /* The photograph follows the text in the markup, so it is read and tabbed to after it; on desktop it is placed on the left. */
+  .stage { grid-column: 1; grid-row: 1; position: sticky; top: calc(var(--nav-h) + 8px); height: calc(100svh - var(--nav-h) - 16px); min-height: 480px; border-radius: var(--r-plate); overflow: hidden; background: var(--c-surface-sunk); }
   .shot { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity 700ms var(--ease); }
   .shot.on { opacity: 1; }
   .shot :global(picture), .shot :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -95,7 +96,7 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
   .shot figcaption a { color: inherit; }
   .shot figcaption a:hover { color: var(--c-ink); }
 
-  .column { display: grid; align-content: start; gap: var(--s-10); padding-bottom: var(--s-9); max-width: 46rem; }
+  .column { grid-column: 2; grid-row: 1; display: grid; align-content: start; gap: var(--s-10); padding-bottom: var(--s-9); max-width: 46rem; }
   .column section { display: grid; justify-items: start; gap: var(--s-5); }
   .column p { font-size: 18px; line-height: 1.55; max-width: 46ch; }
   .column h2 { font-size: var(--t-h1); }
@@ -134,8 +135,8 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
   @media (max-width: 1023px) {
     .home { grid-template-columns: minmax(0, 1fr); gap: var(--s-9); }
     .column { display: contents; }
-    .hero { order: -1; min-height: 0; padding-top: var(--s-5); }
-    .stage { position: relative; top: 0; height: auto; min-height: 0; aspect-ratio: 4 / 3; margin-top: calc(var(--s-6) - var(--s-9)); }
+    .hero { order: -2; min-height: 0; padding-top: var(--s-5); }
+    .stage { order: -1; grid-column: auto; grid-row: auto; position: relative; top: 0; height: auto; min-height: 0; aspect-ratio: 4 / 3; margin-top: calc(var(--s-6) - var(--s-9)); }
     .shot:not(:first-child) { display: none; }
   }
   @media (max-width: 639px) {
@@ -154,7 +155,7 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
   }, { rootMargin: '-45% 0px -45% 0px' });
   // Below 1024px only the first photograph is shown, so it must never be switched off: stop watching and show it
   // again whenever the window narrows (a resize, or a tablet turned upright). The query is the CSS one, negated.
-  const wide = matchMedia('not (max-width: 1023px)');
+  const wide = matchMedia('not all and (max-width: 1023px)');
   const sync = () => {
     watch.disconnect();
     if (wide.matches) document.querySelectorAll('[data-photo]').forEach(s => watch.observe(s));
