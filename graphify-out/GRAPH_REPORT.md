@@ -1,35 +1,35 @@
-# Graph Report - falkindex  (2026-11-19)
+# Graph Report - falkindex  (2026-12-15)
 
 ## Corpus Check
-- 340 files · ~254,642 words
+- 341 files · ~256,966 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 34 file(s) not represented in the graph (top: .avif 20, .ttf 6, (none) 4)
 
 ## Summary
-- 5953 nodes · 8653 edges · 600 communities (589 shown, 11 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 86 edges (avg confidence: 0.87)
+- 6095 nodes · 8907 edges · 605 communities (595 shown, 10 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 88 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `927d0c94`
+- Built from commit: `59843abb`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - Forum Server & Threads
-- index.ts
+- site.test.ts
 - Accounts & API Server
 - Record Schema & Publishing
-- dependencies
+- package.json
 - Archetypes & Pattern Strip
 - data.ts
 - Review Queue & New Watch
 - FALK Index (README)
 - Forum Pages & Layout
-- Forum Post Components
-- Clerk Auth Hosting
+- ThreadView.tsx
+- messages.ts
 - OG Image Generation
-- handleAccountError
+- 005-forum.sql
 - CI Validate Workflow
 - pages/records/[brand]/[model].astro
 - api
@@ -41,8 +41,8 @@
 - Watch data: studio-underd0g/03series
 - Editorial Rules & Plan
 - New Watch Proposal App
-- Editor Review App
-- Organization Pages & URLs
+- handleAccountError
+- 001-foundation.sql
 - Accounts Editorial Design
 - contracts.ts
 - Watch data: anordain/model-1-fabrik
@@ -77,7 +77,7 @@
 - Watch data: vacheron-constantin/overseas
 - DECISIONS.md
 - package.json
-- messages.ts
+- index.ts
 - Watch data: artur-akmaev/eternal-koi
 - Watch data: czapek/antarctique-sxh5
 - Watch data: jn-shapiro/infinity
@@ -96,7 +96,7 @@
 - Watch data: rexhep-rexhepi/chronometre-contemporain (2)
 - scores
 - Watch data: studio-underd0g/03series (2)
-- react
+- 003-immutable-claims.sql
 - index.astro
 - Watch data: a-lange-sohne/lange-1 (2)
 - Watch data: akrivia/ak-06 (2)
@@ -215,7 +215,7 @@
 - PLAN.md (2)
 - DESIGN.md (3)
 - nomos-duw-6101-caseback-1600.jpg
-- catalogue-cache.ts
+- ref_node_assert
 - corrections.astro
 - grand-seiko.yaml
 - rolex.yaml
@@ -230,7 +230,7 @@
 - WE
 - claim
 - Watch data: iwc/ingenieur-automatic-40 (4)
-- @fontsource-variable/source-serif-4
+- 014-forum-message-edits.sql
 - Watch data: ophion/oph-786-velos (4)
 - Watch data: philippe-dufour/simplicity (4)
 - Watch data: rexhep-rexhepi/chronometre-contemporain (4)
@@ -468,19 +468,21 @@
 - sellita.yaml
 - swatch-group.yaml
 - uwd.yaml
-- package.json
-- @replit/object-storage
+- 013-forum-messages.sql
+- express
 - Watch data: anordain/model-2-porcelain (6)
-- @resvg/resvg-js
+- hosts.test.ts
 - check-excerpts.ts
 - AccountNavigation.tsx
 - lesablier.yaml
 - zrc.yaml
-- @types/react-dom@^19.3.0
+- page-limit.test.ts
+- FALK Index orchestration
 - Watch data: anordain/model-1-fabrik (6)
 - Watch data: anordain/model-1-fabrik (7)
+- MA
 - Watch data: artur-akmaev/eternal-koi (7)
-- support.test.ts
+- 007-query-indexes.sql
 - Watch data: atelier-wen/perception-mu (7)
 - Watch data: atelier-wen/perception-v3 (7)
 - claim
@@ -492,11 +494,12 @@
 - Watch data: breitling/chronomat-b01 (8)
 - Movement photograph credits (Wikimedia Commons)
 - Watch data: cartier/santos-1847-mc (8)
+- methodology.astro
 - Watch data: christopher-ward/c1-bel-canto (7)
 - 03series.yaml
 - Watch data: christopher-ward/the-twelve (7)
 - Watch data: czapek/antarctique-sxh5 (7)
-- devDependencies
+- phone.check.ts
 - Watch data: farer/three-hand-automatic (7)
 - WE
 - WE
@@ -523,7 +526,7 @@
 - Watch data: kudoke/kudoke-2 (7)
 - Watch data: kurono-tokyo/chronograph-miyota (7)
 - scores
-- Watch data: laurent-ferrier/classic-micro-rotor (6)
+- 006-forum-replies.sql
 - Watch data: lesablier/chronosport (6)
 - evidence
 - Watch data: lesablier/travelgraph (7)
@@ -608,13 +611,9 @@
 - MM
 - WE
 - MM
-- httpxy
 - Watch data: tudor/black-bay-58 (8)
-- react-dom@^19.3.1
-- @types/express@^5.0.6
 - favicon.svg
 - DESIGN.md (6)
-- typescript@^7.0.2
 
 ## God Nodes (most connected - your core abstractions)
 1. `HttpError` - 55 edges
@@ -626,7 +625,7 @@
 7. `AuthProvider()` - 27 edges
 8. `pool` - 27 edges
 9. `authenticatedAccount()` - 22 edges
-10. `transaction()` - 21 edges
+10. `falk_account` - 21 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `FALK Profile (seven dimensions, 0-5 or U)` --semantically_similar_to--> `FALK Profile dimensions (MA MM EX DH CF WE PD)`  [INFERRED] [semantically similar]
@@ -656,39 +655,39 @@
 - **Storage migration from git YAML to Replit PostgreSQL** — docs_decisions_q1_git_backed_yaml, docs_decisions_q14_postgres_source_of_truth, docs_plan_replit_postgresql, docs_accounts_editorial_implementation_server_architecture, docs_accounts_editorial_implementation_deployment_rollout [INFERRED 0.85]
 - **Caseback photos of the same Tangente 4361 showing DUW 6101 (No. 17507)** — public_images_movements_nomos_duw_6101_angled_1600, public_images_movements_nomos_duw_6101_caseback_1600, public_images_watches_nomos_tangente_neomatik_back_1200 [INFERRED 0.95]
 
-## Communities (600 total, 11 thin omitted)
+## Communities (605 total, 10 thin omitted)
 
 ### Community 0 - "Forum Server & Threads"
-Cohesion: 0.05
-Nodes (75): members(), thread, audit(), deleteAccount(), enforceAccount(), HttpError, saveProfile(), createInvitation() (+67 more)
+Cohesion: 0.06
+Nodes (74): thread, audit(), deleteAccount(), enforceAccount(), HttpError, saveProfile(), createInvitation(), FORUM_THREADS_PER_HOUR (+66 more)
 
-### Community 1 - "index.ts"
-Cohesion: 0.05
-Nodes (56): RFC-7230, @clerk/shared, express, serve(), policy(), serve(), address, app (+48 more)
+### Community 1 - "site.test.ts"
+Cohesion: 0.14
+Nodes (16): address, app, cache, dataset, files, server, ENFORCE(), Headers (+8 more)
 
 ### Community 2 - "Accounts & API Server"
-Cohesion: 0.07
-Nodes (49): @clerk/express, address, profile, server, withMember(), guestCorrection(), accountFrom(), authenticatedAccount() (+41 more)
+Cohesion: 0.06
+Nodes (57): @clerk/express, pg, address, profile, server, CATEGORIES, Starter, { values: { author } } (+49 more)
 
 ### Community 3 - "Record Schema & Publishing"
-Cohesion: 0.05
-Nodes (53): pg, sharp, yaml, zod, dir, CATEGORIES, Starter, { values: { author } } (+45 more)
+Cohesion: 0.06
+Nodes (41): yaml@^2.9.1, yaml, zod, dir, walk(), checked, checksum, applyPublish() (+33 more)
 
-### Community 4 - "dependencies"
-Cohesion: 0.12
-Nodes (17): dependencies, astro@^7.4.12, @astrojs/node@^11.1.9, @astrojs/react@^7.1.0, @clerk/express@^2.1.80, @clerk/react@^6.17.8, @clerk/shared@^4.40.0, express@^5.3.0 (+9 more)
+### Community 4 - "package.json"
+Cohesion: 0.05
+Nodes (48): dependencies, astro@^7.4.12, @astrojs/node@^11.1.9, @astrojs/react@^7.1.0, @clerk/express@^2.1.80, @clerk/react@^6.17.8, @clerk/shared@^4.40.0, compression@^1.8.2 (+40 more)
 
 ### Community 5 - "Archetypes & Pattern Strip"
 Cohesion: 0.07
-Nodes (41): Props, avif, Props, ArchetypeCopy, archetypeUrl(), Band, BAND_TEXT, browseUrl() (+33 more)
+Nodes (43): classification, Props, avif, Props, ArchetypeCopy, ARCHETYPES, archetypeUrl(), Band (+35 more)
 
 ### Community 6 - "data.ts"
-Cohesion: 0.08
-Nodes (26): label, Props, Props, Props, Props, Props, catalogue(), Catalogue (+18 more)
+Cohesion: 0.07
+Nodes (39): astro, Props, Props, Props, catalogue(), Catalogue, CONFIDENCE, correctionUrl() (+31 more)
 
 ### Community 7 - "Review Queue & New Watch"
-Cohesion: 0.06
-Nodes (57): Members, members(), ctx, nobody, sent, address, member(), proposeWatch() (+49 more)
+Cohesion: 0.08
+Nodes (46): withMember(), members(), members(), ctx, address, member(), proposeWatch(), server (+38 more)
 
 ### Community 8 - "FALK Index (README)"
 Cohesion: 0.11
@@ -696,31 +695,31 @@ Nodes (13): PR checklist (one watch per PR, validate, no AI excerpts, editor: ai
 
 ### Community 9 - "Forum Pages & Layout"
 Cohesion: 0.07
-Nodes (37): listQuery, navCategories(), pageQuery, THREAD_SORTS, ThreadSort, pages, Props, quiet (+29 more)
+Nodes (40): listQuery, navCategories(), recordThreads(), THREAD_SORTS, ThreadSort, pages, Props, quiet (+32 more)
 
-### Community 10 - "Forum Post Components"
-Cohesion: 0.13
-Nodes (24): Props, PostBody(), ReasonRequest, Author(), conversations(), countReplies(), Detail, Interactive() (+16 more)
+### Community 10 - "ThreadView.tsx"
+Cohesion: 0.10
+Nodes (37): react, Account, AccountCheck(), Check(), useImagePicker(), ModerationApp(), Queue(), Report (+29 more)
 
-### Community 11 - "Clerk Auth Hosting"
-Cohesion: 0.14
-Nodes (18): @clerk/react, react, SignInPage(), SignUpPage(), appearance, authCardAppearance, AuthProvider(), ModerationApp() (+10 more)
+### Community 11 - "messages.ts"
+Cohesion: 0.10
+Nodes (36): Members, members(), imageForServing(), isEstablished(), blockInput, blocks(), clearConversation(), CONVERSATIONS_PAGE (+28 more)
 
 ### Community 12 - "OG Image Generation"
 Cohesion: 0.13
-Nodes (23): astro, getCatalogue(), C, DimensionLabels, esc(), FONT_DIR, fontFiles, png() (+15 more)
+Nodes (20): C, DimensionLabels, esc(), FONT_DIR, fontFiles, png(), profileRows(), recordPng() (+12 more)
 
-### Community 13 - "handleAccountError"
-Cohesion: 0.21
-Nodes (17): AdminMember, ROLES, Verification, AdminConsole(), addVerification(), applySearch(), invite(), loadDetail() (+9 more)
+### Community 13 - "005-forum.sql"
+Cohesion: 0.12
+Nodes (30): falk_forum_category, falk_forum_notification, falk_forum_notification_unread, falk_forum_post, falk_forum_post_bump, falk_forum_post_bumps_thread(), falk_forum_post_edit, falk_forum_post_edit_immutable (+22 more)
 
 ### Community 14 - "CI Validate Workflow"
-Cohesion: 0.08
-Nodes (27): CLERK_PUBLISHABLE_KEY, CLERK_SECRET_KEY, DATABASE_URL, POSTGRES_PASSWORD, jobs, validate, name, on (+19 more)
+Cohesion: 0.07
+Nodes (29): CLERK_PUBLISHABLE_KEY, CLERK_SECRET_KEY, DATABASE_URL, POSTGRES_PASSWORD, jobs, validate, name, on (+21 more)
 
 ### Community 15 - "pages/records/[brand]/[model].astro"
-Cohesion: 0.08
-Nodes (22): recordThreadCount(), DIRECT_BRANDS, PUBLISHER_BRANDS_REVIEWED, publisherTie(), RETAIL_BRANDS, BY_SA_4, WATCH_PHOTOS, WatchPhoto (+14 more)
+Cohesion: 0.10
+Nodes (16): recordThreadCount(), BY_SA_4, WATCH_PHOTOS, WatchPhoto, WatchPhotos, crumbs, details, glance (+8 more)
 
 ### Community 16 - "api"
 Cohesion: 0.15
@@ -728,7 +727,7 @@ Nodes (21): ProfileInput, qualificationOptions, AccountApp(), AccountEditor(), a
 
 ### Community 17 - "forum-images.test.ts"
 Cohesion: 0.08
-Nodes (45): image(), members(), startUpload(), FORUM_IMAGES_PER_HOUR, addImage(), FORUM_MAX_IMAGES, replyInput, acquireImageUploadSlot() (+37 more)
+Nodes (44): image(), startUpload(), FORUM_IMAGES_PER_HOUR, addImage(), FORUM_MAX_IMAGES, replyInput, acquireImageUploadSlot(), cache (+36 more)
 
 ### Community 18 - "Methodology v0.2 Data"
 Cohesion: 0.10
@@ -755,24 +754,24 @@ Cohesion: 0.16
 Nodes (14): Existing system and migration baseline, AI-assisted drafts (editor: ai-draft), archived_url required for published-profile sources, Confidence grading (4+ U means D), FALK Index Editorial Guide, Confidence D shows provenance notes only, Evidence confidence A-D, FALK Index MVP Plan (+6 more)
 
 ### Community 24 - "New Watch Proposal App"
-Cohesion: 0.14
-Nodes (17): NEW_BRAND_KINDS, SOURCE_TYPES, blank, blankClaim, Claim, fieldId(), Form, Gate() (+9 more)
+Cohesion: 0.11
+Nodes (22): NEW_BRAND_KINDS, SOURCE_TYPES, blank, blankClaim, Claim, fieldId(), Form, Gate() (+14 more)
 
-### Community 25 - "Editor Review App"
-Cohesion: 0.14
-Nodes (19): REVIEW_STATUSES, ReviewDetail, ReviewSummary, actionLabels, EditorReviewApp(), isOpen(), Labels, newBrandKinds (+11 more)
+### Community 25 - "handleAccountError"
+Cohesion: 0.22
+Nodes (18): AdminConsole(), addVerification(), applySearch(), invite(), loadDetail(), loadMembers(), revokeVerification(), updateMember() (+10 more)
 
-### Community 26 - "Organization Pages & URLs"
-Cohesion: 0.15
-Nodes (16): orgUrl(), recordUrl(), siteOrigin(), byDim, KIND, org, own, OWNERSHIP (+8 more)
+### Community 26 - "001-foundation.sql"
+Cohesion: 0.13
+Nodes (29): falk_account, falk_account_private, falk_affiliation, falk_amendment_immutable, falk_audit_event, falk_audit_immutable, falk_audit_target, falk_bootstrap (+21 more)
 
 ### Community 27 - "Accounts Editorial Design"
 Cohesion: 0.11
 Nodes (19): Approval transaction, Conflicts of interest and overrides, Deployment, migration and rollout, Editor review queue /editor/review, Decisions to confirm (first admin, overrides, privacy), Pending proposal visibility policy, Phase 1: server foundation, accounts, safe import, Phase 2: contributions and editorial workflow (+11 more)
 
 ### Community 28 - "contracts.ts"
-Cohesion: 0.12
-Nodes (21): DIMENSION_CODES, httpUrl, MemberProfile, MyContribution, PublicProfile, ReplyInput, REVIEW_ACTIONS, ReviewEventAction (+13 more)
+Cohesion: 0.07
+Nodes (39): AdminMember, DIMENSION_CODES, httpUrl, MemberProfile, MyContribution, PublicProfile, ReplyInput, REVIEW_ACTIONS (+31 more)
 
 ### Community 29 - "Watch data: anordain/model-1-fabrik"
 Cohesion: 0.15
@@ -902,9 +901,9 @@ Nodes (8): Appendix A owner decisions (provisional), Data corrections at import,
 Cohesion: 0.11
 Nodes (18): scripts, bootstrap:admin, build, check:excerpts, cleanup:forum-images, db:export, db:import, db:publish (+10 more)
 
-### Community 61 - "messages.ts"
-Cohesion: 0.10
-Nodes (41): authorColumns(), authorFrom(), imageForServing(), isEstablished(), isModerator(), notifications(), threadDetail(), blockInput (+33 more)
+### Community 61 - "index.ts"
+Cohesion: 0.20
+Nodes (16): RFC-7230, waitForDatabase(), attachProductionSite(), createApp(), securityHeaders(), start(), CLERK_PROXY_PATH, clerkProxyMiddleware() (+8 more)
 
 ### Community 62 - "Watch data: artur-akmaev/eternal-koi"
 Cohesion: 0.17
@@ -947,8 +946,8 @@ Cohesion: 0.23
 Nodes (14): claim, note, stance, evidence, rationale, value, evidence, evidence (+6 more)
 
 ### Community 72 - "MessagesDock.tsx"
-Cohesion: 0.11
-Nodes (36): IMAGE_TYPES, imageUrl(), TYPES, uploadError(), uploadImage(), useImagePicker(), Lightbox(), openInLightbox() (+28 more)
+Cohesion: 0.10
+Nodes (36): IMAGE_TYPES, imageUrl(), TYPES, uploadError(), uploadImage(), Lightbox(), openInLightbox(), Picture (+28 more)
 
 ### Community 73 - "scores"
 Cohesion: 0.25
@@ -978,13 +977,13 @@ Nodes (14): rationale, value, evidence, rationale, value, rationale, value, rati
 Cohesion: 0.22
 Nodes (9): claims, date_checked, dimensions, editor, excerpt, id, source, statement (+1 more)
 
-### Community 80 - "react"
-Cohesion: 0.43
-Nodes (6): Account, AccountCheck(), Check(), FormSkeleton(), NewThreadForm(), Writer
+### Community 80 - "003-immutable-claims.sql"
+Cohesion: 0.15
+Nodes (16): falk_claim, falk_dimension_score, falk_one_published_profile, falk_profile_version, falk_score_evidence, falk_score_evidence_immutable, falk_score_immutable, falk_source (+8 more)
 
 ### Community 81 - "index.astro"
-Cohesion: 0.15
-Nodes (14): ARCHETYPES, apply(), archetypes, DIMS, form, isDefault(), levels, reduceMotion (+6 more)
+Cohesion: 0.16
+Nodes (13): apply(), archetypes, DIMS, form, isDefault(), levels, reduceMotion, rows (+5 more)
 
 ### Community 82 - "Watch data: a-lange-sohne/lange-1 (2)"
 Cohesion: 0.17
@@ -1179,8 +1178,8 @@ Cohesion: 0.17
 Nodes (11): brand, id, model, notes, provenance, claims, component, dimension (+3 more)
 
 ### Community 130 - "Watch data: laurent-ferrier/classic-micro-rotor (3)"
-Cohesion: 0.17
-Nodes (12): profiles, change_note, classification, confidence, created_on, editor, independent_watchmaker, is_seed (+4 more)
+Cohesion: 0.18
+Nodes (11): profiles, change_note, confidence, created_on, editor, independent_watchmaker, is_seed, methodology (+3 more)
 
 ### Community 131 - "Watch data: lesablier/chronosport (2)"
 Cohesion: 0.17
@@ -1343,8 +1342,8 @@ Cohesion: 0.17
 Nodes (11): description, label, body, attributes, id, type, validations, description (+3 more)
 
 ### Community 171 - "Base.astro"
-Cohesion: 0.08
-Nodes (20): links, Props, signedIn, site, suggestJson, variant(), CLERK_PROTECT_CONNECT, CLERK_PROTECT_SCRIPTS (+12 more)
+Cohesion: 0.07
+Nodes (23): similarToProposal(), links, Props, signedIn, site, speculation, suggestJson, variant() (+15 more)
 
 ### Community 172 - "v0.2.yaml"
 Cohesion: 0.18
@@ -1379,8 +1378,8 @@ Cohesion: 0.15
 Nodes (20): evidence, rationale, value, evidence, rationale, value, claim, note (+12 more)
 
 ### Community 180 - "Watch data: laurent-ferrier/classic-micro-rotor (4)"
-Cohesion: 0.18
-Nodes (11): rationale, value, evidence, rationale, value, rationale, value, scores (+3 more)
+Cohesion: 0.17
+Nodes (12): rationale, value, evidence, rationale, value, evidence, rationale, value (+4 more)
 
 ### Community 181 - "Watch data: lesablier/chronosport (4)"
 Cohesion: 0.18
@@ -1454,9 +1453,9 @@ Nodes (9): Confidence D hatched notice, Confidence mark (A-D) (ConfidenceMark.as
 Cohesion: 0.36
 Nodes (10): NOMOS DUW 6101 angled caseback photo (1600px), NOMOS DUW 6101 angled caseback photo (800px), NOMOS DUW 6101 flat caseback photo (1600px), NOMOS DUW 6101 automatic movement (27 jewels, Glashuette stripes, blued screws, NOMOS swing system), NOMOS DUW 6101 flat caseback photo (800px), Tangente neomatik back photo (1200px), Tangente neomatik back photo (600px), Tangente neomatik front photo (1200px) (+2 more)
 
-### Community 199 - "catalogue-cache.ts"
-Cohesion: 0.33
-Nodes (7): harness(), shortCache(), CatalogueCache, createCatalogueCache(), createTtlMap(), deepFreeze(), refuse()
+### Community 199 - "ref_node_assert"
+Cohesion: 0.07
+Nodes (26): harness(), nobody, sent, address, keys, sent, server, valid (+18 more)
 
 ### Community 200 - "corrections.astro"
 Cohesion: 0.24
@@ -1514,6 +1513,10 @@ Nodes (16): evidence, evidence, rationale, value, claim, note, stance, evidence 
 Cohesion: 0.22
 Nodes (9): claims, date_checked, dimensions, editor, excerpt, id, source, statement (+1 more)
 
+### Community 214 - "014-forum-message-edits.sql"
+Cohesion: 0.23
+Nodes (12): falk_forum_image, falk_forum_image_post, falk_forum_image_unattached, falk_forum_image_message, falk_forum_image_unattached, falk_forum_message_edit, falk_forum_message_edit_immutable, falk_forum_message_edit_message (+4 more)
+
 ### Community 215 - "Watch data: ophion/oph-786-velos (4)"
 Cohesion: 0.23
 Nodes (14): evidence, evidence, claim, note, stance, evidence, rationale, value (+6 more)
@@ -1547,8 +1550,8 @@ Cohesion: 0.25
 Nodes (9): Escapement and Jewels Macro (1600px), Jewel Bearings and Lever Escapement, Escapement and Jewels Macro (800px), Omega Calibre 1861 Photo (1600px), Omega Calibre 1861, Omega Calibre 1861 Photo (800px), Omega Calibre 321 Photo (1600px), Omega Calibre 321 (+1 more)
 
 ### Community 223 - "sources.astro"
-Cohesion: 0.18
-Nodes (12): all, apply(), by(), groups, host(), items, lists, params (+4 more)
+Cohesion: 0.14
+Nodes (16): all, apply(), by(), fold(), groups, home, host(), items (+8 more)
 
 ### Community 224 - "a-lange-sohne.yaml"
 Cohesion: 0.22
@@ -1979,8 +1982,8 @@ Cohesion: 0.25
 Nodes (7): Database design supporting all phases, Important modeling rules (immutable versions, base revision), Private data kept out of public snapshots and exports, Q5: Data CC BY-SA 4.0, code MIT, Open data JSON/CSV export, revision table (append-only edits), MVP website pages
 
 ### Community 331 - "data/index.astro"
-Cohesion: 0.22
-Nodes (7): built, commit, csv, jsonBytes, ld, origin, sample
+Cohesion: 0.13
+Nodes (11): label, Props, Props, Scores, built, commit, csv, jsonBytes (+3 more)
 
 ### Community 332 - "akrivia.yaml"
 Cohesion: 0.29
@@ -2462,21 +2465,29 @@ Nodes (6): country, id, kind, name, ownership, scale
 Cohesion: 0.29
 Nodes (6): country, id, kind, name, ownership, scale
 
-### Community 452 - "package.json"
-Cohesion: 0.13
-Nodes (14): compression@^1.8.2, @fontsource-variable/archivo@^5.3.0, @types/pg@^8.23.1, engines, node, license, name, overrides (+6 more)
+### Community 452 - "013-forum-messages.sql"
+Cohesion: 0.29
+Nodes (13): falk_forum_conversation, falk_forum_conversation_a, falk_forum_conversation_b, falk_forum_conversation_guard, falk_forum_conversation_truncate_guard, falk_forum_message, falk_forum_message_bump, falk_forum_message_bumps_conversation() (+5 more)
+
+### Community 453 - "express"
+Cohesion: 0.23
+Nodes (5): express, serve(), FixedProxyOptions, ProxyHooks, forumHost()
 
 ### Community 454 - "Watch data: anordain/model-2-porcelain (6)"
 Cohesion: 0.40
 Nodes (4): brand, id, model, notes
 
+### Community 455 - "hosts.test.ts"
+Cohesion: 0.40
+Nodes (7): policy(), first(), hostname(), HostPolicy, hostPolicy(), resolveHost(), siteHost()
+
 ### Community 456 - "check-excerpts.ts"
-Cohesion: 0.21
-Nodes (10): allClaims, args, extra, get(), ids, normalize(), page(), pages (+2 more)
+Cohesion: 0.17
+Nodes (13): allClaims, args, before(), changed(), extra, get(), git(), movedSources (+5 more)
 
 ### Community 457 - "AccountNavigation.tsx"
-Cohesion: 0.19
-Nodes (14): SESSION_HINT, setSessionHint(), write(), AccountMenu(), AccountNavigation(), AccountNavigationInner(), forget(), ICONS (+6 more)
+Cohesion: 0.10
+Nodes (27): @clerk/react, Role, SESSION_HINT, setSessionHint(), write(), AccountMenu(), AccountNavigation(), AccountNavigationInner() (+19 more)
 
 ### Community 458 - "lesablier.yaml"
 Cohesion: 0.33
@@ -2486,6 +2497,14 @@ Nodes (5): id, kind, name, ownership, scale
 Cohesion: 0.33
 Nodes (5): id, kind, name, ownership, scale
 
+### Community 460 - "page-limit.test.ts"
+Cohesion: 0.33
+Nodes (6): serve(), clientKey(), LimitMode, minuteCounter(), pageLimit(), PageLimitOptions
+
+### Community 461 - "FALK Index orchestration"
+Cohesion: 0.29
+Nodes (6): 1. Start from current main on a new branch, 2. Pick the operation and hand over to ECC, 3. Project rules every phase follows, 4. Commits, 5. Finish, FALK Index orchestration
+
 ### Community 462 - "Watch data: anordain/model-1-fabrik (6)"
 Cohesion: 0.50
 Nodes (4): evidence, rationale, value, MM
@@ -2494,13 +2513,17 @@ Nodes (4): evidence, rationale, value, MM
 Cohesion: 0.50
 Nodes (4): evidence, rationale, value, PD
 
+### Community 464 - "MA"
+Cohesion: 0.67
+Nodes (3): rationale, value, MA
+
 ### Community 465 - "Watch data: artur-akmaev/eternal-koi (7)"
 Cohesion: 0.50
 Nodes (4): WE, evidence, rationale, value
 
-### Community 466 - "support.test.ts"
-Cohesion: 0.20
-Nodes (6): address, keys, sent, server, valid, SUPPORT_PER_HOUR
+### Community 466 - "007-query-indexes.sql"
+Cohesion: 0.33
+Nodes (5): falk_invitation, falk_audit_actor_public, falk_forum_thread_recent, falk_invitation_open, falk_revision_actor
 
 ### Community 467 - "Watch data: atelier-wen/perception-mu (7)"
 Cohesion: 0.50
@@ -2546,6 +2569,10 @@ Nodes (6): Escapement and jewels photo (Hustvedt), Generated guilloche pattern, 
 Cohesion: 0.50
 Nodes (4): WE, evidence, rationale, value
 
+### Community 478 - "methodology.astro"
+Cohesion: 0.33
+Nodes (3): contents, links, targets
+
 ### Community 479 - "Watch data: christopher-ward/c1-bel-canto (7)"
 Cohesion: 0.50
 Nodes (4): evidence, rationale, value, MM
@@ -2562,9 +2589,9 @@ Nodes (4): evidence, rationale, value, MM
 Cohesion: 0.50
 Nodes (4): WE, evidence, rationale, value
 
-### Community 483 - "devDependencies"
-Cohesion: 0.40
-Nodes (5): devDependencies, playwright@1.63.0, @types/compression@^1.8.1, playwright, @types/compression
+### Community 483 - "phone.check.ts"
+Cohesion: 0.18
+Nodes (10): devDependencies, playwright@1.63.0, @types/compression@^1.8.1, playwright, @types/compression, address, app, missing (+2 more)
 
 ### Community 484 - "Watch data: farer/three-hand-automatic (7)"
 Cohesion: 0.50
@@ -2669,10 +2696,6 @@ Nodes (4): evidence, rationale, value, MM
 ### Community 509 - "scores"
 Cohesion: 0.25
 Nodes (8): rationale, value, evidence, rationale, value, scores, CF, PD
-
-### Community 510 - "Watch data: laurent-ferrier/classic-micro-rotor (6)"
-Cohesion: 0.50
-Nodes (4): evidence, rationale, value, EX
 
 ### Community 511 - "Watch data: lesablier/chronosport (6)"
 Cohesion: 0.50
@@ -3022,22 +3045,22 @@ Nodes (3): FalkIndex Favicon (F monogram), Guilloche Background (1200px), Guillo
 
 ## Knowledge Gaps
 - **36 isolated node(s):** `RFC-7230`, `astro/tsconfigs/strict`, `Supplier / organization pages`, `WE above 3 needs regulation/adjustment evidence`, `Nav and footer` (+31 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3692 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3718 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `FALK Index: Design direction (DESIGN.md)` connect `DESIGN.md` to `FALK Index (README)`?**
-  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+- **Why does `src/styles/global.css` connect `DESIGN.md (4)` to `Base.astro`?**
+  _High betweenness centrality (0.017) - this node is a cross-community bridge._
 - **What connects `RFC-7230`, `astro/tsconfigs/strict`, `Supplier / organization pages` to the rest of the system?**
   _36 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Forum Server & Threads` be split into smaller, more focused modules?**
-  _Cohesion score 0.0526006464883926 - nodes in this community are weakly interconnected._
-- **Why does `src/styles/global.css` connect `DESIGN.md (4)` to `Base.astro`?**
-  _High betweenness centrality (0.011) - this node is a cross-community bridge._
-- **Should `index.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.05468164794007491 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.056790123456790124 - nodes in this community are weakly interconnected._
+- **Why does `Colour tokens (light and dark mode)` connect `DESIGN.md (4)` to `DESIGN.md`?**
+  _High betweenness centrality (0.016) - this node is a cross-community bridge._
+- **Should `site.test.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.1368421052631579 - nodes in this community are weakly interconnected._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
