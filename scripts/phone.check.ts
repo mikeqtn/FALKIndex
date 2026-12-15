@@ -69,6 +69,28 @@ for (const name of ['iPhone SE', 'iPhone 14']) {
     assert.deepEqual(errors, []);
     await context.close();
   });
+
+  // The profile is what a record is for, so on a phone it comes straight after the header, ahead of the summary
+  // and the photos, and starts on the first screen. One record with photos, one without.
+  test(`${name}: a record's profile starts on the first screen, above the summary`, async () => {
+    const context = await browser.newContext({ ...devices[name], reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    for (const path of ['/records/nomos/tangente-neomatik/', '/records/omega/speedmaster-moonwatch-3861/']) {
+      await page.goto(`${base}${path}`, { waitUntil: 'load' });
+      const { profile, firstRow, summary, photos, screen } = await page.evaluate(() => {
+        const box = (s: string) => document.querySelector(s)?.getBoundingClientRect();
+        const top = (s: string) => { const b = box(s); return b ? b.top + scrollY : null; };
+        const row = box('#profile tbody tr');
+        return { profile: top('#profile'), firstRow: row ? row.bottom + scrollY : null, summary: top('.summary'), photos: top('.photos'), screen: innerHeight };
+      });
+      assert.ok(profile !== null && firstRow !== null && summary !== null,
+        `${path} has a #profile with score rows and a summary (a confidence-D record has no profile: pick another record)`);
+      assert.ok(firstRow <= screen, `${path}: the first score row ends at ${firstRow}px, below the first screen (${screen}px) on ${name}`);
+      assert.ok(profile < summary, `${path}: the profile comes after the summary on ${name}`);
+      if (photos !== null) assert.ok(profile < photos, `${path}: the profile comes after the photos on ${name}`);
+    }
+    await context.close();
+  });
 }
 
 // The header search sits in the sticky header. Scroll-padding on <html> once made the browser scroll
