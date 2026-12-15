@@ -84,12 +84,12 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
         <li class="slip">
           <a href={recordUrl(r.id)}><span class="brand">{r.brandName}</span> <b>{r.model}</b></a>
           <span class="cls">{clsName(r)}</span>
-          <ul class="lines" role="img" aria-label={`Scores: ${DIMENSIONS.map(d => `${d} ${r.profile.scores[d].value ?? 'unknown'}`).join(', ')}`}>
+          <div class="lines" role="img" aria-label={`Scores: ${DIMENSIONS.map(d => `${d} ${r.profile.scores[d].value ?? 'unknown'}`).join(', ')}`}>
             {DIMENSIONS.map(d => {
               const v = r.profile.scores[d].value;
-              return <li><span class="code">{d}</span><span class="bar">{[1, 2, 3, 4, 5].map(n => <i class={v === null ? 'lu' : n <= v ? `l${v}` : undefined} />)}</span><span class="v">{v ?? 'U'}</span></li>;
+              return <div><span class="code">{d}</span><span class="bar">{[1, 2, 3, 4, 5].map(n => <i class={v === null ? 'lu' : n <= v ? `l${v}` : undefined} />)}</span><span class="v">{v ?? 'U'}</span></div>;
             })}
-          </ul>
+          </div>
           <span class="foot">{plural(new Set(r.claims.map(c => c.source)).size, 'source')}</span>
         </li>
       ))}
@@ -150,7 +150,7 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
 
   /* The papers: a heading with the watches to choose from, then the sheet, tilted a little, its photograph tipped in. */
   .papers { display: grid; gap: var(--s-4); }
-  .pick-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-4); }
+  .pick-row { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-4); }
   .pick-row h2 { font-size: 22px; font-stretch: 84%; }
   .pick { display: flex; flex-wrap: wrap; gap: var(--s-2); }
   .pick button { min-height: 44px; padding: 0 var(--s-4); border: 0; border-radius: var(--r-control); background: var(--c-surface-2); color: var(--c-ink); font: 560 16px/1 var(--f-sans); cursor: pointer; transition: background var(--d-quick) var(--ease), color var(--d-quick) var(--ease); }
@@ -193,8 +193,8 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
   .slip > a { display: grid; gap: 2px; color: var(--c-ink); font-size: 18px; line-height: 1.2; text-decoration: none; }
   .slip > a:hover b { text-decoration: underline; }
   .slip .brand, .slip .cls, .slip .foot { font-size: 14px; color: var(--c-ink-2); }
-  .lines { display: grid; gap: 5px; margin: var(--s-2) 0; padding: var(--s-3) 0; list-style: none; }
-  .lines li { display: grid; grid-template-columns: 2.2em 1fr 1.2em; align-items: center; gap: var(--s-2); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .lines { display: grid; gap: 5px; margin: var(--s-2) 0; padding: var(--s-3) 0; }
+  .lines > div { display: grid; grid-template-columns: 2.2em 1fr 1.2em; align-items: center; gap: var(--s-2); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .lines .v { text-align: right; }
   .bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
   .bar i { height: 10px; border-radius: 1px; background: #E9E4D8; }
@@ -250,6 +250,7 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
     .display { font-size: 12vw; }
     .find { flex-direction: column; }
     .sheet { padding: var(--s-5) var(--s-4); }
+    .plate { margin-top: calc(-1 * var(--s-4)); } /* no higher than the sheet's padding, so it never covers the buttons */
     .model { font-size: 24px; }
     .back { grid-template-columns: 1fr; padding: var(--s-6) var(--s-4); }
     .stamp { width: 96px; justify-self: end; }
