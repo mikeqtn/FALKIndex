@@ -467,6 +467,15 @@ The ASCII wireframes are desktop (≥1024px) unless noted. On mobile, everything
 
 Moved off the home page: the archetype explorer and score patterns and the Independent Watchmaker descriptor (all on `/archetypes/`), the compare tool (to return on its own page), and the open-data tile (on `/data/`). `site.test.ts` holds the home page to one `h1`, three sections and under 400 words.
 
+**Revised 15 Dec 2026, later: the watch's papers.** The split stage read as a template. The home page is now built as an object from the subject's own world: a watch's papers, the certificate collectors want with every watch. FALK's papers say who made each part. Paper (cream #F7F4EC, printed in the light theme's inks in both themes) sits on the page's ground, with scalloped corners cut by a mask. In order:
+
+1. **The card:** the question, one sentence and the search, centred like stationery; title and search stay on the first screen (`phone.check.ts`). Below the fold on the same card, **the papers for** one watch: its photograph tipped in at an angle with its credit, its archetype and its seven-score profile. Buttons switch between the watches that have their own photographs (`WATCH_PHOTOS`); without script the first stays.
+2. **Every watch gets its papers:** a full-width movement photograph with two lines, and six paper slips of real records (one per archetype, settled evidence first) standing along its foot at different heights. On a phone the slips scroll sideways.
+3. **Archetypes:** the word set to fill its column, one line ("none is better than another"), then the eight bars that open in place.
+4. **The back of the card:** counts, open data, corrections, the AI note and the provisional count, with a guilloché stamp.
+
+The design sheet's "curtain" footer was not taken: it would change the footer on every page. No video: the site has no clip of its own.
+
 ### 5.2 Records (Index)
 
 **Concept:** a working instrument for comparing records. The filters are precise, the table is dense but calm, and sorting never offers anything that looks like "best".

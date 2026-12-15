@@ -1,122 +1,207 @@
 ---
 import Base from '../layouts/Base.astro';
 import ProfileStrip from '../components/ProfileStrip.astro';
+import CompactStrip from '../components/CompactStrip.astro';
 import Picture from '../components/Picture.astro';
 import { getCatalogue, recordUrl, siteOrigin } from '../lib/data.ts';
-import { ARCHETYPES, browseUrl, taggedWith } from '../lib/archetypes.ts';
-const { methodology, orgs, record, records, sources } = await getCatalogue(Astro.locals);
+import { ARCHETYPES, browseUrl, recordsOf, taggedWith } from '../lib/archetypes.ts';
+import { WATCH_PHOTOS } from '../lib/watch-photos.ts';
+const { classification, methodology, orgs, records, sources } = await getCatalogue(Astro.locals);
 
-// The home page is for a first visit: what FALK is, how to read one profile, and the archetypes as a way in.
-// Everything else has its own page: the method on /methodology/, the archetypes in full on /archetypes/, the data on /data/.
-// Desktop: one photograph stays put on the left while the column on the right scrolls; it changes as each section arrives.
-const sample = record('nomos/tangente-neomatik');
+// The home page is a watch's papers: collectors ask for "box and papers"; FALK's papers say who made each part.
+// A paper card on the page's ground carries the question and the search, then one watch's papers, which the reader
+// can switch between the watches that have photographs of their own. Everything else has its own page.
 const origin = siteOrigin(Astro.url);
-const archetypes = methodology.classifications.filter(c => c.kind === 'archetype')
-  .map(c => ({ code: c.code, name: c.name, short: ARCHETYPES[c.code].short, count: taggedWith(records, c.code).length }));
+const clsName = (r: (typeof records)[number]) => classification(r.profile.classification[0], r.profile.methodology).name;
+const papers = records.filter(r => WATCH_PHOTOS[r.id]?.front).map(r => {
+  const ph = WATCH_PHOTOS[r.id].front!;
+  const src = (w: 600 | 1200) => `/images/watches/${r.id}/front-${w}.jpg`;
+  return { r, ph, src: src(1200), srcset: `${src(600)} 600w, ${src(1200)} ${ph.w}w` };
+});
+const kinds = methodology.classifications.filter(c => c.kind === 'archetype');
+const archetypes = kinds.map(c => ({ code: c.code, name: c.name, short: ARCHETYPES[c.code].short, count: taggedWith(records, c.code).length }));
+// Six slips of real records, one from each of the first six archetypes that has a settled one, best evidence first.
+const slips = kinds
+  .map(c => recordsOf(records, c.code).filter(r => !r.profile.is_seed).sort((a, b) => a.profile.confidence.localeCompare(b.profile.confidence))[0])
+  .filter(r => r !== undefined).slice(0, 6);
 const provisional = records.filter(r => r.profile.is_seed).length;
-
-// Colour photographs of real movements, openly licensed (credits in the footer and public/images/movements/CREDITS.txt).
-// Where the watch is in the index, the caption links to its record; none stands in for a record it is not.
-const photos = [
-  { for: 'hero', src: 'nomos-duw-6101-caseback', w: 1600, h: 1600, caption: 'Nomos DUW 6101, Tangente neomatik', href: recordUrl('nomos/tangente-neomatik'), alt: 'The Nomos DUW 6101 automatic movement seen through the caseback of a Tangente neomatik.' },
-  { for: 'read', src: 'omega-1861', w: 1600, h: 1067, caption: 'Omega cal. 1861, base of the 3861', href: recordUrl('omega/speedmaster-moonwatch-3861'), alt: 'An Omega calibre 1861 chronograph movement, its bridges and jewels exposed.' },
-  { for: 'kinds', src: 'omega-321', w: 1459, h: 1280, caption: 'Omega cal. 321 chronograph', alt: 'An Omega calibre 321 chronograph movement in copper tones.' },
-];
+const movement = { src: 'omega-1861', w: 1600, h: 1067, alt: 'An Omega calibre 1861 chronograph movement, its bridges and jewels exposed.' };
 const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg`;
 ---
 <Base title="FALK Index" movementPhotos ld={{
   '@type': 'WebSite', name: 'FALK Index', url: `${origin}/`,
   potentialAction: { '@type': 'SearchAction', target: `${origin}/records/?q={search_term_string}`, 'query-input': 'required name=search_term_string' },
 }}>
-  <div class="home">
-    <div class="column">
-      <section class="hero" data-photo="hero" aria-labelledby="hero-title">
-        <h1 id="hero-title" class="display">Who really makes your watch?</h1>
-        <p class="lead">FALK Index shows, watch by watch, how much of the work a brand does itself, and the sources behind each finding.</p>
-        <form class="find" action="/records/" method="get" role="search">
-          <label class="sr-only" for="home-q">Search {records.length} watches</label>
-          <input id="home-q" name="q" type="search" placeholder="Try Tudor, 3861 or guilloché" />
-          <button class="btn" type="submit">Search</button>
-        </form>
-        <a href="/records/">Browse all {records.length} watches</a>
-      </section>
+  <section class="card" aria-labelledby="hero-title">
+    <div class="paper">
+      <h1 id="hero-title" class="display">Who really makes your watch?</h1>
+      <p class="lead">FALK Index shows, watch by watch, how much of the work a brand does itself, and the sources behind each finding.</p>
+      <form class="find" action="/records/" method="get" role="search">
+        <label class="sr-only" for="home-q">Search {records.length} watches</label>
+        <input id="home-q" name="q" type="search" placeholder="Try Tudor, 3861 or guilloché" />
+        <button class="btn" type="submit">Search</button>
+      </form>
+      <a href="/records/">Browse all {records.length} watches</a>
 
-      <section class="read" data-photo="read" aria-labelledby="read-h" data-rise>
-        <h2 id="read-h">How to read a profile</h2>
-        <p>Seven parts of making a watch, each scored 0 to 5 for how much of it the brand does itself. Darker means more in-house; U means no evidence yet.</p>
-        <div class="sample">
-          <ProfileStrip caption={`${sample.brandName} ${sample.model}`} columns={[{ scores: sample.profile.scores }]} />
-          <a href={recordUrl(sample.id)}>See the evidence behind it</a>
-        </div>
-        <p>It is not a ranking: the scores are never added up. <a href="/methodology/">How scoring works</a></p>
-      </section>
-
-      <section class="kinds" data-photo="kinds" aria-labelledby="kinds-h" data-rise>
-        <h2 id="kinds-h">Eight ways watches are made</h2>
-        <ul class="bars">
-          {archetypes.map(a => (
-            <li>
-              <details>
-                <summary><span>{a.name}</span><span class="count">{a.count}</span></summary>
-                <p>{a.short}</p>
-                {a.count > 0 && <a href={browseUrl(a.code)}>See {a.count === 1 ? 'the 1 watch' : `the ${a.count} watches`}</a>}
-              </details>
-            </li>
+      {papers.length > 0 && (
+        <div class="papers" id="papers">
+          <h2>The papers for</h2>
+          <div class="pick" role="group" aria-label="Choose a watch">
+            {papers.map((p, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{p.r.brandName}</button>)}
+          </div>
+          {papers.map((p, i) => (
+            <article class="sheet" hidden={i !== 0} aria-label={`${p.r.brandName} ${p.r.model}`}>
+              <figure class="plate">
+                <Picture src={p.src} srcset={p.srcset} sizes="(min-width: 1024px) 24vw, 70vw" width={p.ph.w} height={p.ph.h} alt={p.ph.alt} loading="lazy" />
+                <figcaption>Photo: {p.ph.credit}, <a href={p.ph.licenceUrl}>{p.ph.licence}</a></figcaption>
+              </figure>
+              <div class="entries">
+                <p class="model"><a href={recordUrl(p.r.id)}>{p.r.brandName} {p.r.model}</a></p>
+                <p class="cls">{clsName(p.r)}</p>
+                <ProfileStrip caption={`${p.r.model} profile`} columns={[{ scores: p.r.profile.scores }]} />
+                <p class="key">Darker means more of that work is done in-house; U means no evidence yet. Not a ranking. <a href="/methodology/">How scoring works</a></p>
+              </div>
+            </article>
           ))}
-        </ul>
-        <a href="/archetypes/">All eight, explained</a>
-      </section>
-
-      <p class="facts">
-        {records.length} watches, {orgs.size} makers and suppliers, {sources.size} sources. <a href="/data/">Open data</a> under CC BY-SA, no paid placement.
-        Built in part with AI; every profile is meant to be traceable to public sources{provisional > 0 && `, and ${provisional} ${provisional === 1 ? 'record is' : 'records are'} still provisional`}. <a href="/about/">About the project</a>
-      </p>
+        </div>
+      )}
     </div>
+  </section>
 
-    <div class="stage">
-      {photos.map((p, i) => (
-        <figure class:list={['shot', { on: i === 0 }]} data-for={p.for} inert={i !== 0}>
-          <Picture src={img(p.src, 1600)} srcset={`${img(p.src, 800)} 800w, ${img(p.src, 1600)} ${Math.min(p.w, 1600)}w`} sizes="(min-width: 1024px) 45vw, 100vw" width={p.w} height={p.h} alt={p.alt} loading={i === 0 ? 'eager' : 'lazy'} />
-          <figcaption>{p.href ? <a href={p.href}>{p.caption}</a> : p.caption}</figcaption>
-        </figure>
+  <section class="output" aria-labelledby="output-h">
+    <Picture class="out-photo" src={img(movement.src, 1600)} srcset={`${img(movement.src, 800)} 800w, ${img(movement.src, 1600)} 1600w`} sizes="100vw" width={movement.w} height={movement.h} alt={movement.alt} loading="lazy" />
+    <div class="out-text">
+      <h2 id="output-h">Every watch gets its papers</h2>
+      <p>Seven parts of making it, scored one by one, each score opening to the claims and sources behind it.</p>
+    </div>
+    <ul class="slips">
+      {slips.map(r => (
+        <li class="slip">
+          <a href={recordUrl(r.id)}><span class="brand">{r.brandName}</span> <b>{r.model}</b></a>
+          <span class="cls">{clsName(r)}</span>
+          <CompactStrip scores={r.profile.scores} />
+        </li>
       ))}
+    </ul>
+  </section>
+
+  <section class="kinds" aria-labelledby="kinds-h" data-rise>
+    <h2 id="kinds-h" class="giant">Archetypes</h2>
+    <p>Eight ways watches are made. None is better than another.</p>
+    <ul class="bars">
+      {archetypes.map(a => (
+        <li>
+          <details>
+            <summary><span>{a.name}</span><span class="count">{a.count}</span></summary>
+            <p>{a.short}</p>
+            {a.count > 0 && <a href={browseUrl(a.code)}>See {a.count === 1 ? 'the 1 watch' : `the ${a.count} watches`}</a>}
+          </details>
+        </li>
+      ))}
+    </ul>
+    <a href="/archetypes/">All eight, explained</a>
+  </section>
+
+  <section class="back" aria-labelledby="back-h">
+    <div class="back-text">
+      <h2 id="back-h">Open, and correctable</h2>
+      <p>{records.length} watches, {orgs.size} makers and suppliers, {sources.size} sources. No paid placement. Built in part with AI; every profile is meant to be traceable to public sources{provisional > 0 && `, and ${provisional} ${provisional === 1 ? 'record is' : 'records are'} still provisional`}.</p>
+      <p class="links"><a href="/data/">Open data</a><a href="/corrections/">Corrections</a><a href="/about/">About the project</a></p>
     </div>
-  </div>
+    <figure class="stamp">
+      <Picture src="/images/guilloche-1200.jpg" srcset="/images/guilloche-1200.jpg 1200w, /images/guilloche-1600.jpg 1600w" sizes="132px" width={1200} height={800} alt="Engine-turned guilloché, close up." loading="lazy" />
+    </figure>
+  </section>
 </Base>
 
 <style>
-  /* Desktop: the photograph on the left stays put (45%); the reading column on the right scrolls past it. */
-  .home { display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); gap: var(--s-7); padding-top: 8px; }
-  /* The photograph follows the text in the markup, so it is read and tabbed to after it; on desktop it is placed on the left. */
-  .stage { grid-column: 1; grid-row: 1; position: sticky; top: calc(var(--nav-h) + 8px); height: calc(100svh - var(--nav-h) - 16px); min-height: 480px; border-radius: var(--r-plate); overflow: hidden; background: var(--c-surface-sunk); }
-  .shot { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity 700ms var(--ease); }
-  .shot.on { opacity: 1; }
-  .shot :global(picture), .shot :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .shot figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--s-3) var(--s-4); background: var(--c-surface); font-size: 14px; color: var(--c-ink-2); }
-  .shot figcaption a { color: inherit; }
-  .shot figcaption a:hover { color: var(--c-ink); }
-
-  .column { grid-column: 2; grid-row: 1; display: grid; align-content: start; gap: var(--s-10); padding-bottom: var(--s-9); max-width: 46rem; }
-  .column section { display: grid; justify-items: start; gap: var(--s-5); }
-  .column p { font-size: 18px; line-height: 1.55; max-width: 46ch; }
-  .column h2 { font-size: var(--t-h1); }
-
-  /* The first screen: the question, one sentence, and the search. */
-  .hero { min-height: calc(100svh - var(--nav-h) - 16px); align-content: center; }
-  .display { font-size: clamp(44px, 5.4vw, 88px); line-height: 0.94; font-stretch: 70%; font-weight: 640; letter-spacing: -0.035em; max-width: 8em; }
-  .hero .lead { font-size: var(--t-lead); max-width: 34ch; }
+  /* The card: paper on the page's ground, in light colours whatever the theme, with its corners cut as scallops. */
+  .card { display: flex; justify-content: center; padding-top: var(--s-7); }
+  /* Paper is printed in the light theme's inks whatever the theme. The numeral and hatching tokens are set again here
+     because tokens built from other tokens are fixed where they are declared (on :root, in the page's theme). */
+  .paper, .slip, .back {
+    --c-surface: #F7F8FA; --c-surface-2: #FFFFFF; --c-surface-sunk: #DCE0E6; --c-edge: #C9CFD8;
+    --c-ink: #14233F; --c-ink-2: #4A5361; --c-ink-inverse: #F7F8FA; --c-action: #9C1A33; --c-action-hover: #7D1428; --c-focus: #9C1A33;
+    --c-level-1: #D5DCE6; --c-level-2: #AFBCCF; --c-level-3: #7F93B0; --c-level-4: #4A6288; --c-level-5: #14233F;
+    --n-0: #14233F; --n-1: #14233F; --n-2: #14233F; --n-3: #14233F; --n-4: #F7F8FA; --n-5: #F7F8FA;
+    --pattern-unknown: repeating-linear-gradient(45deg, #4A5361 0 1.5px, transparent 1.5px 6px); /* taste-skill-ignore: technical hatching encodes U (no evidence), DESIGN.md §2 */
+    color: var(--c-ink);
+  }
+  .paper {
+    --scallop: 28px;
+    width: min(100%, 64rem); display: grid; justify-items: center; gap: var(--s-5); padding: var(--s-9) var(--s-8) var(--s-8);
+    background: #F7F4EC; color: var(--c-ink); text-align: center;
+    /* taste-skill-ignore: radial masks cut the four corners into scallops; nothing visible is a gradient */
+    mask: radial-gradient(circle at 0 0, #0000 var(--scallop), #000 calc(var(--scallop) + .5px)) top left / 51% 51% no-repeat,
+          radial-gradient(circle at 100% 0, #0000 var(--scallop), #000 calc(var(--scallop) + .5px)) top right / 51% 51% no-repeat,
+          radial-gradient(circle at 0 100%, #0000 var(--scallop), #000 calc(var(--scallop) + .5px)) bottom left / 51% 51% no-repeat,
+          radial-gradient(circle at 100% 100%, #0000 var(--scallop), #000 calc(var(--scallop) + .5px)) bottom right / 51% 51% no-repeat;
+  }
+  .paper a { color: var(--c-action); }
+  .display { font-size: clamp(44px, 6vw, 92px); line-height: 0.94; font-stretch: 70%; font-weight: 640; letter-spacing: -0.035em; max-width: 9em; }
+  .lead { font-size: var(--t-lead); line-height: 1.4; max-width: 34ch; }
   .find { display: flex; gap: var(--s-2); width: 100%; max-width: 34rem; margin-top: var(--s-3); }
-  .find input { flex: 1; min-width: 0; min-height: 52px; padding: 0 var(--s-4); border: 0; border-radius: var(--r-control); background: var(--c-surface-2); color: var(--c-ink); font: inherit; font-size: 18px; }
+  .find input { flex: 1; min-width: 0; min-height: 52px; padding: 0 var(--s-4); border: 0; border-radius: var(--r-control); background: #E9E4D8; color: var(--c-ink); font: inherit; font-size: 18px; }
   .find .btn { min-height: 52px; }
 
-  /* One real profile, on a plate one tone up. */
-  .sample { display: grid; gap: var(--s-3); width: 100%; padding: var(--s-5); border-radius: var(--r-plate); background: var(--c-surface); }
-  .sample :global(.strip caption) { font-size: 16px; }
+  /* One watch's papers, set like a certificate: the photograph tipped in on the left, the entries on the right. */
+  .papers { display: grid; justify-items: center; gap: var(--s-4); width: 100%; margin-top: var(--s-9); }
+  .papers h2 { font-size: var(--t-h1); }
+  .pick { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2); }
+  .pick button { min-height: 44px; padding: 0 var(--s-4); border: 0; border-radius: var(--r-control); background: #E9E4D8; color: var(--c-ink); font: 560 18px/1 var(--f-sans); cursor: pointer; transition: background var(--d-quick) var(--ease), color var(--d-quick) var(--ease); }
+  .pick button:hover { background: #DDD6C6; }
+  .pick button:active { translate: 0 1px; }
+  .pick button[aria-pressed="true"] { background: var(--c-ink); color: var(--c-ink-inverse); }
+  .sheet { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--s-6); align-items: start; width: 100%; margin-top: var(--s-4); text-align: left; }
+  .plate { margin: 0; padding: 8px; background: #FFFFFF; rotate: -1.5deg; }
+  .plate :global(img) { display: block; width: 100%; height: auto; }
+  .plate figcaption { padding-top: var(--s-2); font-size: 14px; color: var(--c-ink-2); }
+  .plate figcaption a { color: inherit; }
+  .entries { display: grid; gap: var(--s-2); }
+  .model { font-size: 24px; font-weight: 620; font-stretch: 84%; line-height: 1.15; }
+  .model a { color: var(--c-ink); text-decoration: none; }
+  .model a:hover { text-decoration: underline; }
+  .cls { font-size: 16px; color: var(--c-ink-2); }
+  .entries :global(.strip caption) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .key { font-size: 16px; line-height: 1.5; color: var(--c-ink-2); }
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet:not([hidden]) { animation: sheet-in 380ms var(--ease) both; }
+    @keyframes sheet-in { from { opacity: 0; translate: 0 8px; } }
+  }
 
-  /* The archetypes as filled bars that open in place. */
+  /* What FALK puts out: real records as paper slips standing along a movement photograph. */
+  .output { position: relative; display: grid; grid-template-rows: auto 1fr; min-height: 96svh; margin: var(--s-10) calc(50% - 50vw) 0; overflow: hidden; color: #F7F8FA; }
+  /* <picture> takes no box (global.css), so the photograph's <img> is placed behind the section itself. */
+  .output :global(.out-photo) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.38); } /* dark enough for 4.5:1 under the text */
+  .out-text { position: relative; display: grid; gap: var(--s-4); max-width: 34rem; margin: var(--s-9) 0 0 18%; }
+  .out-text h2 { font-size: var(--t-h1); }
+  .out-text p { font-size: var(--t-lead); line-height: 1.4; }
+  .slips { position: relative; align-self: end; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; gap: 12px; margin: var(--s-8) 0 0; padding: 0 var(--s-5); list-style: none; }
+  .slip {
+    display: grid; align-content: start; gap: var(--s-2); min-height: 30svh; padding: var(--s-4); background: #F7F4EC; color: var(--c-ink);
+  }
+  .slip:nth-child(2) { min-height: 38svh; rotate: 1deg; }
+  .slip:nth-child(3) { min-height: 26svh; }
+  .slip:nth-child(4) { min-height: 42svh; rotate: -1.2deg; }
+  .slip:nth-child(5) { min-height: 33svh; }
+  .slip:nth-child(6) { min-height: 36svh; rotate: 1.4deg; }
+  .slip a { display: grid; gap: 2px; color: var(--c-ink); font-size: 18px; line-height: 1.2; text-decoration: none; }
+  .slip a:hover b { text-decoration: underline; }
+  .slip .brand, .slip .cls { font-size: 14px; color: var(--c-ink-2); }
+  .slip :global(.cstrip) { gap: 2px; }
+  .slip :global(.cell) { width: 22px; height: 22px; font-size: 11px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .slip { transition: translate 260ms var(--ease); }
+    .slip:hover { translate: 0 -8px; }
+  }
+
+  /* The archetypes: one word filling the column, then filled bars that open in place. */
+  .kinds { display: grid; justify-items: start; gap: var(--s-5); max-width: 40rem; margin: var(--s-10) auto 0; container-type: inline-size; }
+  .giant { width: 100%; font-size: 22.5cqw; line-height: 0.8; font-stretch: 62%; font-weight: 680; letter-spacing: -0.03em; text-transform: uppercase; }
+  .kinds > p { font-size: 18px; line-height: 1.5; }
   .bars { display: grid; gap: 6px; width: 100%; margin: 0; padding: 0; list-style: none; }
   .bars details { border-radius: var(--r-control); background: var(--c-surface); }
-  .bars summary { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); min-height: 56px; padding: 0 var(--s-4); border-radius: var(--r-control); cursor: pointer; list-style: none; font-size: 18px; font-weight: 560; transition: background var(--d-quick) var(--ease); }
+  .bars summary { display: flex; align-items: center; gap: var(--s-4); min-height: 56px; padding: 0 var(--s-4); border-radius: var(--r-control); cursor: pointer; list-style: none; font-size: 18px; font-weight: 560; transition: background var(--d-quick) var(--ease); }
   .bars summary::-webkit-details-marker { display: none; }
   .bars summary:hover { background: var(--c-surface-2); }
   .count { margin-left: auto; font-weight: 420; color: var(--c-ink-2); font-variant-numeric: tabular-nums; }
@@ -124,43 +209,51 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
   .bars summary::after { content: '+' / ''; width: 1em; font-size: 24px; font-weight: 400; line-height: 1; text-align: center; color: var(--c-ink-2); transition: rotate var(--d-quick) var(--ease); }
   .bars details[open] summary::after { rotate: 45deg; }
   .bars details > :not(summary) { margin-inline: var(--s-4); }
+  .bars details p { font-size: 16px; line-height: 1.5; }
   .bars details a { display: inline-block; margin: var(--s-2) var(--s-4) var(--s-4); }
 
-  .column .facts { font-size: 16px; color: var(--c-ink-2); }
+  /* The back of the card: the facts, and one stamp. */
+  .back {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-6); align-items: start; max-width: 64rem; margin: var(--s-10) auto var(--s-9); padding: var(--s-7) var(--s-8);
+    background: #F7F4EC; }
+  .back-text { display: grid; gap: var(--s-4); }
+  .back h2 { font-size: var(--t-h1); }
+  .back p { font-size: 18px; line-height: 1.55; max-width: 52ch; }
+  .back a { color: var(--c-action); }
+  .links { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); font-weight: 560; }
+  .stamp { width: 132px; margin: 0; padding: 6px; background: #FFFFFF; rotate: 3deg; }
+  .stamp :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
 
-  @media (prefers-reduced-motion: reduce) { .shot { transition: none; } }
-
-  /* Narrow: one column. The title and search come first, so they are on the first screen of a small phone;
-     the first photograph follows them and does not change. */
+  /* Below 1280px six columns are too narrow for seven cells, so the slips scroll sideways, each wide enough for them. */
+  @media (max-width: 1279px) {
+    .slips { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: max(13rem, 30vw); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--s-5); }
+    .slip { scroll-snap-align: start; }
+  }
   @media (max-width: 1023px) {
-    .home { grid-template-columns: minmax(0, 1fr); gap: var(--s-9); }
-    .column { display: contents; }
-    .hero { order: -2; min-height: 0; padding-top: var(--s-5); }
-    .stage { order: -1; grid-column: auto; grid-row: auto; position: relative; top: 0; height: auto; min-height: 0; aspect-ratio: 4 / 3; margin-top: calc(var(--s-6) - var(--s-9)); }
-    .shot:not(:first-child) { display: none; }
+    .paper { padding: var(--s-8) var(--s-6) var(--s-7); }
+    .out-text { margin: var(--s-8) var(--s-6) 0; }
   }
   @media (max-width: 639px) {
-    .display { font-size: 12.5vw; }
+    .card { padding-top: var(--s-4); }
+    .paper { --scallop: 18px; padding: var(--s-7) var(--s-4) var(--s-6); }
+    .display { font-size: 12vw; }
     .find { flex-direction: column; }
+    .sheet { grid-template-columns: 1fr; }
+    .plate { max-width: 16rem; justify-self: center; }
+    .back { grid-template-columns: 1fr; padding: var(--s-6) var(--s-4); }
+    .stamp { width: 96px; justify-self: end; }
   }
 </style>
 
 <script>
-  // Wide screens: the photograph on the left changes to the one for the section now in the middle of the screen.
-  const shots = [...document.querySelectorAll<HTMLElement>('.shot')];
-  // A hidden photograph is inert, so its caption link is never tabbed to or read out while it cannot be seen.
-  const show = (name: string) => shots.forEach(s => { const on = s.dataset.for === name; s.classList.toggle('on', on); s.inert = !on; });
-  const watch = new IntersectionObserver(entries => {
-    for (const e of entries) if (e.isIntersecting) show((e.target as HTMLElement).dataset.photo!);
-  }, { rootMargin: '-45% 0px -45% 0px' });
-  // Below 1024px only the first photograph is shown, so it must never be switched off: stop watching and show it
-  // again whenever the window narrows (a resize, or a tablet turned upright). The query is the CSS one, negated.
-  const wide = matchMedia('not all and (max-width: 1023px)');
-  const sync = () => {
-    watch.disconnect();
-    if (wide.matches) document.querySelectorAll('[data-photo]').forEach(s => watch.observe(s));
-    else show('hero');
-  };
-  wide.addEventListener('change', sync);
-  sync();
+  // The papers: choose which watch's papers are shown. Without script the first watch's papers stay.
+  const box = document.getElementById('papers');
+  if (box) {
+    const buttons = [...box.querySelectorAll<HTMLButtonElement>('.pick button')];
+    const sheets = [...box.querySelectorAll<HTMLElement>('.sheet')];
+    buttons.forEach((b, i) => b.addEventListener('click', () => {
+      buttons.forEach((o, j) => o.setAttribute('aria-pressed', String(i === j)));
+      sheets.forEach((s, j) => { s.hidden = i !== j; });
+    }));
+  }
 </script>
