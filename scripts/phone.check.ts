@@ -154,6 +154,11 @@ test('desktop: source links are large enough to tap, and the archetype tab panel
     await page.goto(`${base}/sources/`, { waitUntil: 'load' });
     const small = await page.$$eval('.meta a', links => links.map(a => a.getBoundingClientRect().height).filter(h => h < 24));
     assert.deepEqual(small, [], 'every source link is at least 24px tall');
+    // The same links under each claim on a record page. Only the open evidence panel is measured: closed ones are 0px.
+    await page.goto(`${base}/records/omega/speedmaster-moonwatch-3861/`, { waitUntil: 'load' });
+    const claimLinks = await page.$$eval('.src a', links => links.map(a => a.getBoundingClientRect().height));
+    assert.ok(claimLinks.some(h => h > 0), 'an evidence panel with source links is open');
+    assert.deepEqual(claimLinks.filter(h => h > 0 && h < 24), [], 'every claim source link is at least 24px tall');
     await page.goto(`${base}/`, { waitUntil: 'load' });
     const panels = await page.$$eval('[role="tabpanel"]', els => els.map(el => el.tagName.toLowerCase()));
     assert.ok(panels.length > 0 && panels.every(tag => tag === 'section'), `tab panels are ${[...new Set(panels)]}`);
