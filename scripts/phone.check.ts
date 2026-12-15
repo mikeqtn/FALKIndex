@@ -37,6 +37,15 @@ if (process.env.CI) {
 }
 
 for (const name of ['iPhone SE', 'iPhone 14']) {
+  test(`${name}: the home page title and its search are on the first screen`, async () => {
+    const context = await browser.newContext({ ...devices[name], reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    await page.goto(`${base}/`, { waitUntil: 'load' });
+    const [bottom, height] = await page.evaluate(() => [Math.max(...['h1', '#home-q'].map(s => document.querySelector(s)!.getBoundingClientRect().bottom)), innerHeight]);
+    assert.ok(bottom <= height, `the title or the search ends at ${bottom}px, below the ${height}px screen`);
+    await context.close();
+  });
+
   test(`${name}: the forum and the main site link to each other`, async () => {
     const context = await browser.newContext({ ...devices[name], reducedMotion: 'reduce' });
     const page = await context.newPage();

@@ -41,7 +41,7 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
     <div class="column">
       <section class="hero" data-photo="hero" aria-labelledby="hero-title">
         <h1 id="hero-title" class="display">Who really makes your watch?</h1>
-        <p class="lead">FALK Index shows, watch by watch, how much of the work a brand does itself, with a source behind every score.</p>
+        <p class="lead">FALK Index shows, watch by watch, how much of the work a brand does itself, and the sources behind each finding.</p>
         <form class="find" action="/records/" method="get" role="search">
           <label class="sr-only" for="home-q">Search {records.length} watches</label>
           <input id="home-q" name="q" type="search" placeholder="Try Tudor, 3861 or guilloché" />
@@ -78,7 +78,7 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
 
       <p class="facts">
         {records.length} watches, {orgs.size} makers and suppliers, {sources.size} sources. <a href="/data/">Open data</a> under CC BY-SA, no paid placement.
-        Built in part with AI; every score cites public sources{provisional > 0 && `, and ${provisional} ${provisional === 1 ? 'record is' : 'records are'} still provisional`}. <a href="/about/">About the project</a>
+        Built in part with AI; every profile is meant to be traceable to public sources{provisional > 0 && `, and ${provisional} ${provisional === 1 ? 'record is' : 'records are'} still provisional`}. <a href="/about/">About the project</a>
       </p>
     </div>
   </div>
@@ -129,13 +129,14 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
 
   @media (prefers-reduced-motion: reduce) { .shot { transition: none; } }
 
-  /* Narrow: the photograph sits above the column and does not change. */
+  /* Narrow: one column. The title and search come first, so they are on the first screen of a small phone;
+     the first photograph follows them and does not change. */
   @media (max-width: 1023px) {
-    .home { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
-    .stage { position: relative; top: 0; height: auto; min-height: 0; aspect-ratio: 4 / 3; }
+    .home { grid-template-columns: minmax(0, 1fr); gap: var(--s-9); }
+    .column { display: contents; }
+    .hero { order: -1; min-height: 0; padding-top: var(--s-5); }
+    .stage { position: relative; top: 0; height: auto; min-height: 0; aspect-ratio: 4 / 3; margin-top: calc(var(--s-6) - var(--s-9)); }
     .shot:not(:first-child) { display: none; }
-    .hero { min-height: 0; }
-    .column { gap: var(--s-9); max-width: none; }
   }
   @media (max-width: 639px) {
     .display { font-size: 12.5vw; }
@@ -151,6 +152,14 @@ const img = (name: string, w: 800 | 1600) => `/images/movements/${name}-${w}.jpg
   const watch = new IntersectionObserver(entries => {
     for (const e of entries) if (e.isIntersecting) show((e.target as HTMLElement).dataset.photo!);
   }, { rootMargin: '-45% 0px -45% 0px' });
-  // Below 1024px only the first photograph is shown, so it must never be switched off.
-  if (matchMedia('(min-width: 1024px)').matches) document.querySelectorAll('[data-photo]').forEach(s => watch.observe(s));
+  // Below 1024px only the first photograph is shown, so it must never be switched off: stop watching and show it
+  // again whenever the window narrows (a resize, or a tablet turned upright). The query is the CSS one, negated.
+  const wide = matchMedia('not (max-width: 1023px)');
+  const sync = () => {
+    watch.disconnect();
+    if (wide.matches) document.querySelectorAll('[data-photo]').forEach(s => watch.observe(s));
+    else show('hero');
+  };
+  wide.addEventListener('change', sync);
+  sync();
 </script>
