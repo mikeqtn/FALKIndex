@@ -302,9 +302,12 @@ dl.pairs dd { margin: 0; }
 .makers .rel { justify-self: start; }
 /* One quiet line per source. Items wrap whole, a dot between them; the dot that would start a wrapped line sits in a
    strip clipped off the left edge. */
-.src { --dot: 1.4em; display: flex; flex-wrap: wrap; margin-left: calc(-1 * var(--dot)); clip-path: inset(-4px -4px -4px calc(var(--dot) - 4px)); color: var(--c-ink-2); }
+.src { --dot: 1.4em; display: flex; flex-wrap: wrap; align-items: flex-start; margin-left: calc(-1 * var(--dot)); clip-path: inset(-4px -4px -4px calc(var(--dot) - 4px)); color: var(--c-ink-2); }
 .src > * { position: relative; padding-left: var(--dot); white-space: nowrap; }
 .src > a:first-child { white-space: normal; }
+/* Every item 24px tall, its text centred: links meet the WCAG 2.2 target size (as .meta a on /sources/), and the
+   plain items beside them keep the same line. Top-aligned, so items next to a wrapped title sit on its first line. */
+.src > * { display: inline-flex; align-items: center; min-height: 24px; }
 .src > *::before { content: '·'; position: absolute; left: 0; width: var(--dot); text-align: center; color: var(--c-ink-2); }
 .makers { max-width: 46rem; }
 .ev-panel blockquote.excerpt { max-width: var(--measure); }

@@ -69,6 +69,28 @@ for (const name of ['iPhone SE', 'iPhone 14']) {
     assert.deepEqual(errors, []);
     await context.close();
   });
+
+  // The profile is what a record is for, so on a phone it comes straight after the header, ahead of the summary
+  // and the photos, and starts on the first screen. One record with photos, one without.
+  test(`${name}: a record's profile starts on the first screen, above the summary`, async () => {
+    const context = await browser.newContext({ ...devices[name], reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    for (const path of ['/records/nomos/tangente-neomatik/', '/records/omega/speedmaster-moonwatch-3861/']) {
+      await page.goto(`${base}${path}`, { waitUntil: 'load' });
+      const { profile, firstRow, summary, photos, screen } = await page.evaluate(() => {
+        const box = (s: string) => document.querySelector(s)?.getBoundingClientRect();
+        const top = (s: string) => { const b = box(s); return b ? b.top + scrollY : null; };
+        const row = box('#profile tbody tr');
+        return { profile: top('#profile'), firstRow: row ? row.bottom + scrollY : null, summary: top('.summary'), photos: top('.photos'), screen: innerHeight };
+      });
+      assert.ok(profile !== null && firstRow !== null && summary !== null,
+        `${path} has a #profile with score rows and a summary (a confidence-D record has no profile: pick another record)`);
+      assert.ok(firstRow <= screen, `${path}: the first score row ends at ${firstRow}px, below the first screen (${screen}px) on ${name}`);
+      assert.ok(profile < summary, `${path}: the profile comes after the summary on ${name}`);
+      if (photos !== null) assert.ok(profile < photos, `${path}: the profile comes after the photos on ${name}`);
+    }
+    await context.close();
+  });
 }
 
 // The header search sits in the sticky header. Scroll-padding on <html> once made the browser scroll
@@ -132,6 +154,13 @@ test('desktop: source links are large enough to tap, and the archetype tab panel
     await page.goto(`${base}/sources/`, { waitUntil: 'load' });
     const small = await page.$$eval('.meta a', links => links.map(a => a.getBoundingClientRect().height).filter(h => h < 24));
     assert.deepEqual(small, [], 'every source link is at least 24px tall');
+    // The same links under each claim on a record page. Supporting and context evidence start folded, so open the
+    // folds first; then only the picked dimension's panel is visible, and hidden panels measure 0px.
+    await page.goto(`${base}/records/omega/speedmaster-moonwatch-3861/`, { waitUntil: 'load' });
+    await page.$$eval('details.ev-fold', folds => folds.forEach(d => { (d as HTMLDetailsElement).open = true; }));
+    const claimLinks = await page.$$eval('.src a', links => links.map(a => a.getBoundingClientRect().height));
+    assert.ok(claimLinks.some(h => h > 0), 'an evidence panel with source links is open');
+    assert.deepEqual(claimLinks.filter(h => h > 0 && h < 24), [], 'every claim source link is at least 24px tall');
     await page.goto(`${base}/`, { waitUntil: 'load' });
     const panels = await page.$$eval('[role="tabpanel"]', els => els.map(el => el.tagName.toLowerCase()));
     assert.ok(panels.length > 0 && panels.every(tag => tag === 'section'), `tab panels are ${[...new Set(panels)]}`);

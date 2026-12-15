@@ -73,7 +73,7 @@ const GLANCE_MAX = 3;
 
   {/* One grid for everything below the header: the profile picker on the left; the summary band, the evidence, the
       history and the closing note in the main column. On wide screens the picker's rows choose the evidence panel
-      (EvidenceList's script). Narrow screens stack it all in one column with the summary first. */}
+      (EvidenceList's script). Narrow screens stack it all in one column with the profile first. */}
   <div class="rec-grid">
     <div class="rec-side">
       {noProfile
@@ -263,16 +263,17 @@ const GLANCE_MAX = 3;
   .brand-link { display: inline-block; padding: 12px 0; margin: -12px 0; font-size: 15px; font-weight: 500; text-decoration: none; }
   .brand-link:hover { text-decoration: underline; }
   /* One grid below the header (DESIGN.md §5.3): a 380px left column and the main column, one gap and one set of edges
-     for every section. Narrow screens stack it: summary, profile, evidence, history, closing note. */
+     for every section. Narrow screens stack it: profile, summary, evidence, history, closing note. */
   .rec-grid { display: grid; gap: var(--s-4); }
   .rec-side { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
   .rec-main { min-width: 0; }
-  /* Narrow: the two columns dissolve into one stack: photos (when there are any), summary, profile, who makes it
-     (when there are none), evidence. The markup has the picker first for wide screens. */
+  /* Narrow: the two columns dissolve into one stack: profile, summary, photos (when there are any), who makes it
+     (when there are none), evidence. The profile leads so its scores are on the first screen. */
   @media (max-width: 1023px) {
     .rec-side, .rec-main { display: contents; }
-    .rec-main > .summary { order: -1; }
-    .rec-side > .photos { order: -2; }
+    .rec-side > .rec-pick { order: -3; }
+    .rec-main > .summary { order: -2; }
+    .rec-side > .photos { order: -1; }
   }
   @media (min-width: 1024px) {
     .rec-grid { grid-template-columns: 380px minmax(0, 1fr); gap: var(--s-5); }
