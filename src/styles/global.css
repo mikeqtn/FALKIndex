@@ -175,7 +175,7 @@ dl.pairs dd { margin: 0; }
 .footer-mark { display: flex; align-items: flex-end; gap: 4px; height: clamp(120px, 26svh, 260px); margin-bottom: var(--s-8); }
 .footer-mark span {
   flex: 1; display: grid; place-items: end start; padding: 0 0 0.04em 0.08em; border-radius: 6px;
-  background: var(--c-edge); color: var(--c-surface-sunk);
+  background: var(--c-footer-mark); color: var(--c-surface-sunk);
   font: 800 clamp(48px, 10vw, 168px)/0.78 var(--f-sans); font-stretch: 62%; letter-spacing: -0.02em; overflow: hidden;
 }
 .footer-mark span.gap { flex: 0.35; background: none; }
