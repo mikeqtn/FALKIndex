@@ -139,6 +139,25 @@ test('desktop: a header search suggestion opens that record, and a broad search 
   } finally { await desktop.close(); }
 });
 
+test('desktop: the home search suggests watches as the reader types, and a suggestion opens that record', async () => {
+  const desktop = await chromium.launch();
+  try {
+    const page = await desktop.newPage({ viewport: { width: 1400, height: 900 } });
+    await page.goto(`${base}/`, { waitUntil: 'load' });
+    await page.locator('#home-q').fill('speedmaster moonwatch');
+    const option = page.locator('#home-suggest li[role="option"]').first();
+    await option.waitFor();
+    assert.equal(await page.locator('#home-q').getAttribute('aria-expanded'), 'true');
+    // A finger landing on a suggestion may be the start of a scroll, so it opens nothing until it lifts.
+    await option.dispatchEvent('pointerdown', { pointerType: 'touch' });
+    await page.waitForTimeout(300);
+    assert.equal(new URL(page.url()).pathname, '/', 'a touch that has not lifted opens nothing');
+    await option.dispatchEvent('pointerup', { pointerType: 'touch' });
+    await page.waitForURL(url => url.pathname !== '/');
+    assert.equal(new URL(page.url()).pathname, '/records/omega/speedmaster-moonwatch-3861/');
+  } finally { await desktop.close(); }
+});
+
 // The hero heading grows with window width but the hero was capped at window height, so on wide, short
 // windows its buttons ran past the bottom of the tile and were cut off.
 test('desktop: the home page title and its search are on the first screen, even on short, wide windows', async () => {
