@@ -270,6 +270,18 @@ test('published evidence repeats the strip scores; a draft gets its own section'
   assert.match(fleming, /Based on the cited sources below.*Brands can <a href="[^"]+"[^>]*>reply with evidence/s, 'records carry the right-of-reply note');
 });
 
+// The home page is for a first visit: what FALK is, how to read a profile, the archetypes. Everything else lives on its
+// own page, so the home page stays short enough to take in at once.
+test('the home page is short: one title, three sections, under 400 words', async () => {
+  const html = await (await fetch(`${base}/`)).text();
+  const main = html.match(/<main[\s\S]*?<\/main>/)?.[0] ?? '';
+  const words = main.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
+  assert.equal(main.match(/<h1[\s>]/g)?.length, 1, 'one h1');
+  assert.equal(main.match(/<section[\s>]/g)?.length, 3, 'three sections');
+  assert.ok(words < 400, `the home page has ${words} words`);
+  assert.match(main, /<form[^>]*action="\/records\/"[^>]*role="search"/, 'search sits on the home page');
+});
+
 test('sources, supplier and corrections pages are built', { skip }, () => {
   const sourcesPage = read(join(dist, 'sources/index.html'));
   const sourceIds = JSON.parse(read(join(dist, 'data/falk.json'))).sources.length;
@@ -359,7 +371,7 @@ test('signed out, "Start a thread" goes to sign-in and comes back to the form', 
 test('data embedded in pages cannot close its own script tag', async () => {
   const html = await (await fetch(`${base}/`)).text();
   const blocks = [...html.matchAll(/<script type="application\/(?:ld\+)?json"[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
-  assert.ok(blocks.length >= 3, 'structured data, search suggestions and compare data');
+  assert.ok(blocks.length >= 2, 'structured data and search suggestions');
   for (const block of blocks) {
     assert.doesNotMatch(block, /</, 'every < is escaped as \\u003c');
     JSON.parse(block);

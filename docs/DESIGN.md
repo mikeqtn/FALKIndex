@@ -458,6 +458,15 @@ The ASCII wireframes are desktop (≥1024px) unless noted. On mobile, everything
 5. **Explore the watches.** Search, "Browse all", and every archetype as a link with its mini pattern and count.
 6. **Research you can check.** The open-data tile and record card, then how the site was built (methodology version, AI note, provisional count) with links to Methodology, Sources, Corrections and About.
 
+**Revised 15 Dec 2026: less is more.** The six sections above asked a first visitor to read about 1,900 words. The home page now does three things and sends everything else to its own page, at about 220 words. Desktop is a split stage: one movement photograph stays put on the left (45%) and changes as each section reaches the middle of the screen; the reading column scrolls on the right. Below 1024px the first photograph sits above the column and does not change. In order:
+
+1. **Hero:** "Who really makes your watch?", one sentence on what FALK Index is, the search (the main action) and "Browse all N watches". Title and search stay on the first screen at every size (`phone.check.ts`).
+2. **How to read a profile:** two sentences, one real profile strip (Nomos Tangente neomatik), and "not a ranking", linking to the methodology.
+3. **Eight ways watches are made:** the archetypes as filled bars with their record counts; each opens in place to its one-line summary and a browse link. "All eight, explained" goes to `/archetypes/`.
+4. A closing line of facts: counts, open data, no paid placement, the AI note and the provisional count.
+
+Moved off the home page: the archetype explorer and score patterns and the Independent Watchmaker descriptor (all on `/archetypes/`), the compare tool (to return on its own page), and the open-data tile (on `/data/`). `site.test.ts` holds the home page to one `h1`, three sections and under 400 words.
+
 ### 5.2 Records (Index)
 
 **Concept:** a working instrument for comparing records. The filters are precise, the table is dense but calm, and sorting never offers anything that looks like "best".
